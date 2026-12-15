@@ -18,6 +18,18 @@ F.IsObligatory ↔ F.isolatedReduction.Intrinsic
 F.IsObligatory ↔ Constructible F.isolatedReduction
 ```
 
+<!-- mathematical-illustration -->
+## Which patterns of triples are impossible to avoid?
+
+Imagine coloring points so that no triple in a given list gets a single color. If even countably many colors cannot do the job, which finite patterns must appear in the list? Erdős Problem 593 asks for a description of these *obligatory* patterns.
+
+Start with a square. Give each side a fresh point to make a triple, then attach two more triples at one corner. The square is bipartite, so its corners admit alternating colors. The classification says that **every** obligatory pattern can be built by expanding bipartite graphs this way, joining systems at single points, taking disjoint unions and adding isolated points. Every pattern so built is obligatory. Eric Li gave the first public proof. This repository verifies an alternative proof in Lean.
+
+![Four shaded triples around a square and two more at corner p form three atoms whose five possible groupings are linked by single mergers.](docs/intuition/motion.gif)
+
+Each triangle represents a triple, and the colors show the five ways to group the three building blocks at $p$ in this example. [Reproduce the animation](docs/intuition/make_motion.py)
+<!-- /mathematical-illustration -->
+
 ## Relationship to Eric Li's proof
 
 Eric Li's preprint arXiv:2606.24882, posted on 23 June 2026, contains the first
