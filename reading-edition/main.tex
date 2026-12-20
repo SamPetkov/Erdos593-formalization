@@ -1,0 +1,2426 @@
+\documentclass[a4paper,11pt,reqno]{amsart}
+
+\usepackage[textwidth=33pc,textheight=49pc,centering]{geometry}
+\usepackage[T1]{fontenc}
+
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{mathrsfs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfencoding=auto,psdextra]{hyperref}
+\usepackage{bookmark}
+
+% Standard AMS author-review layout.
+% No journal banner, publication DOI, acceptance date or publisher copyright.
+\patchcmd{\abstract}{\leftmargin3pc}{\leftmargin1.5pc}{}%
+  {\ClassError{amsart}{Abstract margin patch failed}{Restore the standard abstract environment.}}
+
+% Author-review layout: metadata belongs with the abstract, not in footnotes
+% below the first theorem. The ordinary AMS metadata commands are retained.
+\makeatletter
+\def\@adminfootnotes{%
+  \let\@makefnmark\relax \let\@thefnmark\relax
+  \ifx\@empty\thankses\else \@footnotetext{%
+    \def\par{\let\par\@par}\@setthanks}%
+  \fi}
+\newcommand{\paper@frontmatter}{%
+  \par\smallskip\begingroup\small
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0.25\baselineskip}%
+  \textit{2020 Mathematics Subject Classification.}\enspace\@subjclass.\par
+  \textit{Keywords.}\enspace\@keywords.\par
+  \endgroup}
+\patchcmd{\@maketitle}{\@setabstract}%
+  {\begin{center}\small\@date\end{center}\@setabstract\paper@frontmatter}{}%
+  {\ClassError{amsart}{Front-matter placement patch failed}{Restore the standard AMS title block.}}
+\makeatother
+
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.12em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.12em,topsep=0.35em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\Urlmuskip=0mu plus 1mu
+\frenchspacing
+\tolerance=1800
+\pretolerance=500
+\ifdefined\pdfgentounicode
+  \pdfgentounicode=1
+\fi
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\newcommand{\proofpart}[1]{%
+  \par\smallskip\noindent\textit{#1.}\enspace\ignorespaces}
+
+\theoremstyle{plain}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}{Claim}[theorem]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+
+\hypersetup{
+  hidelinks,pdfencoding=auto,psdextra,
+  pdftitle={Obligatory Triple Systems: Atoms, Spectra and Decompositions},
+  pdfauthor={Samuil Petkov},
+  pdfsubject={Canonical atoms, finite parameter spectra, supported decompositions and Lean verification},
+  pdfkeywords={obligatory triple systems, hypergraph blocks, one-point amalgamation, canonical decomposition, finite parameter spectra, partition lattices},
+  pdfcreator={LaTeX with amsart; author-review manuscript},
+  pdfproducer={pdfTeX},
+  pdfdisplaydoctitle=true
+}
+
+\title[Atoms, spectra and decompositions]{Obligatory triple systems: atoms, spectra and decompositions}
+\author{Samuil Petkov}
+\address{École normale supérieure--PSL, 45 rue d'Ulm, 75005 Paris, France}
+\email{samuil.petkov@ens.psl.eu}
+\subjclass[2020]{Primary 05C65; Secondary 05C15, 05C35, 05C40, 05C63, 06A07, 03E05}
+\keywords{obligatory triple systems, hypergraph blocks, one-point amalgamation, canonical decomposition, finite parameter spectra, partition lattices}
+\date{24 October 2026}
+
+\usepackage[scaled=1.055]{cochineal}
+\usepackage{xcolor}
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+
+
+\begin{abstract}
+Erd\H{o}s Problem~593 asks which finite triple systems embed in every
+triple system of uncountable chromatic number. Such finite systems are
+called obligatory. We describe their structure and the ways of decomposing
+them while keeping their original hyperedges. Every obligatory system
+without isolated points has canonical pieces, called atoms: single triples
+and expansions of finite $2$-connected bipartite graphs, obtained by adding
+one new private point to each graph edge. A forest records how the atoms
+meet and reconstructs the system. We
+determine exactly which numbers of vertices, hyperedges and components can
+occur, and which atom counts occur in a connected system, including the
+parity restriction when the vertex--hyperedge incidence graph has just one
+independent cycle. For a fixed system, we consider
+decompositions into connected pieces that meet in at most one point and
+whose shared-point incidences form a forest. Each such decomposition is
+specified by independently partitioning the atoms through each shared
+point. These choices, ordered by merging blocks, form a product of
+partition lattices. An exact piece-count formula identifies the single
+local mergers. Li gave the first public classification. The appendix
+includes our self-contained proof, developed independently in parallel
+with Li's work.
+We also record the precise coverage of the kernel-checked Lean~4
+development. All arguments are in ZFC.
+\end{abstract}
+
+\maketitle
+
+\section*{Introduction}\label{introduction}
+
+A triple system is a collection of distinct three-element hyperedges on a
+set of vertices. A finite triple system is \emph{obligatory} if it embeds in
+every triple system of uncountable chromatic number. Erd\H{o}s asked which
+finite systems have this property \citep{erdos1995,bloom593}. The answer is
+determined by finite incidence structure. We study which numerical
+parameters can occur and how each system can be assembled from its
+canonical pieces.
+
+For a finite graph $J$, let $J^+$ be its private-vertex expansion: each graph
+edge $xy$ is replaced by $\{x,y,p_{xy}\}$ with a new private point $p_{xy}$.
+The graph we started from is the core of this expansion.
+A one-point amalgamation joins two otherwise disjoint systems by identifying
+one vertex of each. Let $\mathcal B$ be the smallest class containing all
+such expansions of finite bipartite graphs and all finite edgeless systems,
+closed under finite disjoint unions and one-point amalgamations, up to
+isomorphism. Write $F^\circ$ for the result of deleting the isolated
+vertices of $F$.
+
+A triple system is linear if distinct hyperedges meet in at most one point.
+Its Levi graph joins each hyperedge to its incident points. A bridge is an
+incidence edge whose deletion disconnects its component; a Berge cycle is
+a cycle of this graph, with length counted in hyperedges.
+
+\Needspace{12\baselineskip}
+\begin{samepage}
+\begin{theoremA}[Li's classification]\label{theorem-a-exact-characterisation}
+For every finite triple system $F$, the following are equivalent:
+\begin{enumerate}
+\item $F$ is obligatory;
+\item $F\in\mathcal B$;
+\item $F^\circ$ is linear, every hyperedge-node of its Levi graph is incident
+with a bridge, and every Berge cycle of $F^\circ$ has even length.
+\end{enumerate}
+\end{theoremA}
+\end{samepage}
+
+Our classification argument was developed independently in parallel with
+Li's work. The first public resolution is due to
+\citet[Theorem~1.1]{li2026}. Theorem~A allows us to identify the canonical
+pieces, called atoms, and study decompositions that keep the original
+hyperedges. Here \emph{finite spectra} means the possible numbers of
+vertices, hyperedges, components and atoms. This differs from the exact
+chromatic-cardinal avoidance spectra studied in
+\citet[Part~II]{li2026}.
+
+The canonical normal form records each atom and the points it shares with
+other atoms. Joining atoms to these shared points gives the atom--point
+forest of Theorem~\ref{theorem-canonical-atom-normal-form}.
+The numerical spectra then determine which counts can occur
+(Theorems~\ref{theorem-order-size-component-spectrum}
+and~\ref{theorem-exact-canonical-atom-count-spectrum}). Every admissible
+value is attained. For example, a connected reduced system, meaning one
+without isolated points, with surplus $|V|-|E|=8$ and one independent cycle
+in its Levi graph has exactly one, three or five canonical atoms. The
+missing even counts come from the parity of its cyclic core.
+
+For a fixed system, we join its atoms into connected pieces, retaining
+their original hyperedges. Pieces may meet in at most one point, and the
+incidence graph between pieces and their shared points must be a forest.
+These are the supported one-point forest decompositions. Write $\mathcal D(F)$
+for their set, $S(F)$ for the set of shared atom points, and
+$\mu(p)$ for the number of atoms through $p$. The factor at each shared
+point is the partition lattice of its incident atoms, ordered by merging
+blocks.
+These local choices give the order isomorphism
+\[
+ \mathcal D(F)\cong\prod_{p\in S(F)}\Pi_{\mu(p)},
+\]
+stated in Theorem~\ref{lemma-local-decomposition-lattice-product}.
+The factors use the actual incident atoms, and the pieces retain their
+original hyperedges. A cover is a single step in the order with no
+intermediate decomposition; here it changes the partition at one shared
+point and reduces the number of pieces by one
+(Theorem~\ref{theorem-supported-covers}). The product therefore describes
+changes to a fixed system without reassembling an arbitrary prescribed
+list of atoms.
+
+These descriptions let us check membership in the class, recover the
+atoms, test proposed numerical parameters and count local coarsenings.
+Sections~\ref{finite-parameter-consequences}
+and~\ref{sec:supported-decompositions} give examples. We make no claim
+about the computational complexity of these tasks.
+
+The decomposition uses classical graph and hypergraph block theory
+\citep{whitney1932,diestel2017,bahmanian2015}. Komj\'ath's reduction already
+relates obligatoriness to nonseparable blocks \citep{komjath2001}.
+We identify the allowable atom types and describe their supported
+decompositions as partitions of the original hyperedges, with local
+choices at shared points. The partition-lattice facts used here are
+classical \citep{stanley2012}; the general block and partition-lattice
+identities are not claimed as new.
+
+The main text proves the finite structural results.
+Appendix~\ref{appendix-classification} gives a complete proof of Theorem~A:
+bipartite expansions provide the basic examples, one-point closure joins
+them, and a sequence lift with one new apex produces the avoidance hosts.
+The lift and bridge arguments are also central to
+\citet[Sections~3--5]{li2026}; our proof uses expansion fibres and a forest
+that records their shared points. The preserved Lean implementation uses
+a shift-graph obstruction in the negative direction. Its closure argument
+uses a layering that also handles singular cardinals.
+Appendix~\ref{appendix-formalization} explains the relation between these
+arguments and lists the precise formal statements checked.
+
+\section{Preliminaries}\label{conventions-and-definitions}
+
+A \emph{triple system} is a simple \(3\)-uniform hypergraph
+\(H=(V(H),E(H))\), so \(E(H)\subseteq[V(H)]^3\); the latter denotes the
+set of three-element subsets of the vertex set. A colouring
+\(c:V(H)\to\lambda\) is \emph{proper} if no hyperedge has all its vertices
+of one colour. The chromatic number \(\chi(H)\) is the least cardinal
+\(\lambda\) for which such a colouring exists.
+
+An embedding of a triple system \(F\) in \(H\) is an injective map
+\(f:V(F)\to V(H)\) satisfying \(f[e]\in E(H)\) for every
+\(e\in E(F)\). It need not be induced: additional host hyperedges on the
+image vertices are allowed. A finite triple system \(F\) is
+\emph{obligatory} if every triple system \(H\) with
+\(\chi(H)>\aleph_0\) contains an embedding of \(F\). A point is
+\emph{isolated} if it belongs to no hyperedge, and \(F^\circ\) is obtained
+by deleting all isolated points.
+
+All ordinary graphs in this paper are simple. A triple system is
+\emph{linear} if any two distinct hyperedges meet in at most one point.
+Its \emph{Levi graph} \(I(F)\) records incidence: its two vertex classes
+are \(V(F)\) and \(E(F)\), and a point-node \(p\) is adjacent to a
+hyperedge-node \(e\) exactly when \(p\in e\). A \emph{bridge} is an edge
+whose deletion increases the number of connected components.
+
+A \emph{Berge cycle of length} \(\ell\ge2\) consists of distinct points \(p_0,\ldots,p_{\ell-1}\) and distinct hyperedges \(e_0,\ldots,e_{\ell-1}\) such that \(p_i\in e_i\cap e_{i+1}\), with indices modulo \(\ell\). Equivalently, it is a simple cycle of length \(2\ell\) in \(I(F)\). For graph terminology and the incidence-graph interpretation of hypergraph connectivity, see \citet[Chapters~1 and~3]{diestel2017} and \citet{bahmanian2015}.
+
+For a finite simple graph \(J\), its \emph{private-vertex expansion} \(J^+\) has vertex set
+\[
+V(J)\mathbin{\dot\cup}\{p_a:a\in E(J)\}
+\]
+and hyperedges \(\{u,v,p_{\{u,v\}}\}\) for \(\{u,v\}\in E(J)\), where the points \(p_a\) are new and pairwise distinct. A \emph{one-point amalgamation} of vertex-disjoint triple systems \(F_0,F_1\) is obtained by choosing \(x_i\in V(F_i)\), identifying \(x_0\) with \(x_1\), and making no other identifications or new hyperedges. Finite disjoint unions and finite edgeless systems include the empty cases.
+
+\paragraph{Finite reductions.}\label{finite-reductions}
+
+
+We call a finite system \emph{reduced} when it has no isolated points.
+Connectivity and the number of components refer to the Levi graph.  For a
+reduced system with at least one hyperedge, write
+\[
+ \begin{gathered}
+ n=|V(F)|,\qquad m=|E(F)|,\qquad c=\#\pi_0(I(F)),\\
+ s=n-m,\qquad \beta=2m-n+c.
+ \end{gathered}
+\]
+The last quantity counts the independent cycles in the finite Levi graph.
+Every decomposition below partitions the original hyperedge set. A piece
+contains exactly the points incident with its hyperedges.
+
+\Needspace{12\baselineskip}
+\section{The intrinsic decomposition}\label{equivalence-of-the-constructive-and-intrinsic-descriptions}
+
+We prove that the construction rule and the incidence conditions in
+Theorem~A are equivalent. Deleting the bridges of the Levi graph gives
+expansion pieces; its remaining forest tells us how to join them one point
+at a time. This is the explicit argument used by the Lean development.
+For a different structural formulation, compare
+\citet[Sections~4--5]{li2026}. Lemma~\ref{lemma-1.1-isolated-vertex-reduction}
+handles isolated points.
+
+\paragraph{Forward preservation.}\label{forward-preservation}
+
+\begin{samepage}
+\begin{proposition}[The intrinsic conditions are preserved by the generators and operations]\label{proposition-5.1-the-intrinsic-conditions-are-preserved-by-the-generators-and-operations}
+
+Every generator of \(\mathcal B\) satisfies the intrinsic conditions, and the conditions are preserved under finite disjoint unions and one-point amalgamations.
+
+\end{proposition}
+\end{samepage}
+\begin{proof}
+For a bipartite graph \(J\), the expansion \(J^+\) is linear, and
+the incidence from each hyperedge-node to its private point is a bridge.
+A Berge cycle in \(J^+\) cannot pass through a private point. It therefore follows
+a graph cycle of \(J\), with the same length, which is even. Edgeless
+systems satisfy the conditions vacuously, and disjoint union preserves
+them component by component.
+
+In a one-point amalgamation, hyperedges from different factors meet only
+at the identified point, so linearity is preserved. The Levi graph is the
+vertex-sum of the two Levi graphs at that point-node. A simple cycle stays
+in one factor, since moving between factors would require a second visit
+to the cut vertex. Thus the old bridges remain bridges, and every Berge
+cycle keeps its parity. This is the usual cut-vertex argument for graph
+blocks \citep[Chapter~3]{diestel2017}; the hypergraph terminology is
+discussed in \citet{bahmanian2015}.
+\end{proof}
+
+Thus
+
+\begin{equation}
+(2)\Longrightarrow(3). \label{eq-legacy-5-1}
+\end{equation}
+
+\paragraph{Bridge-block reconstruction.}\label{bridge-block-reconstruction}
+
+\begin{samepage}
+\begin{proposition}[Bridge-block decomposition]\label{proposition-5.2-bridge-block-decomposition}
+
+Suppose \(F\) is finite, has no isolated vertices, and satisfies the three intrinsic conditions. Then \(F\in\mathcal B\).
+
+\end{proposition}
+\end{samepage}
+\begin{proof}
+If \(E(F)=\varnothing\), then the assumption that \(F\) has no isolated vertices gives \(V(F)=\varnothing\), and \(F\) is an edgeless generator. Hence assume \(E(F)\ne\varnothing\). Put \(L=I(F)\), let \(B(L)\) be its set of bridges, and let \(\mathscr C\) be the set of connected components of \(L-B(L)\).
+
+Consider a hyperedge-node \(e\). The node \(e\) has degree three and is incident
+with a bridge, so at most two of its incidences are nonbridges. Exactly
+one is impossible: a cycle containing that incidence must leave
+\(e\) through another nonbridge incidence. Each hyperedge-node
+therefore has either zero or two nonbridge incidences.
+
+\paragraph{The nontrivial components.}\label{the-nontrivial-components}
+
+Let \(C\in\mathscr C\) contain a nonbridge incidence. Every hyperedge-node \(e\in C\) has exactly two point-neighbours in \(C\). Contract each such \(e\) to an ordinary graph edge between those two point-neighbours. This produces a finite graph \(J_C\).
+
+The graph \(J_C\) is simple: parallel edges would correspond to two hyperedges of \(F\) sharing two points, contrary to linearity. Every cycle in \(J_C\) gives a Berge cycle of the same length in \(F\). Hence \(J_C\) has no odd cycle and is bipartite.
+
+Each hyperedge-node \(e\in C\) has a third point-neighbour \(p_e\) across a bridge. These third points satisfy:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(p_e\notin C\); otherwise a path in \(C\) from \(p_e\) to \(e\), together with the incidence \(ep_e\), would place that incidence on a cycle.
+\item
+  If \(e\ne f\) lie in \(C\), then \(p_e\ne p_f\); otherwise a path in \(C\) from \(e\) to \(f\), together with \(ep_e\) and \(p_ff\), would place those bridge incidences on a cycle.
+\end{enumerate}
+
+We now identify the expansion \(J_C^+\) with the subsystem \(P_C\)
+formed by these hyperedges. Map a graph vertex of \(J_C\) to its
+point-node in \(C\), the private vertex corresponding to \(e\) to
+\(p_e\), and the expanded edge to the hyperedge \(e\) of \(F\).
+The two observations above make the vertex map injective: the private
+points are distinct and lie outside \(C\). Every \(e\) consists of its
+two contracted endpoints and \(p_e\), so the map preserves incidence
+and covers every vertex and hyperedge of \(P_C\). It is therefore an
+isomorphism \(J_C^+\cong P_C\).
+
+\paragraph{Components consisting of one hyperedge-node.}\label{components-consisting-of-one-hyperedge-node}
+
+If a hyperedge-node \(e\) has no nonbridge incidence, it is an isolated component after the bridges are deleted. Its single triple is the expansion of a one-edge bipartite graph. Thus every hyperedge of \(F\) belongs to a piece \(P_C\) isomorphic to \(J^+\) for a finite bipartite graph \(J\). The hyperedge sets of these pieces partition \(E(F)\). Their vertex sets cover \(V(F)\). Indeed, every point is incident with a hyperedge. The point either lies in that hyperedge-node's bridge-deleted component or is the point endpoint of a bridge leaving it.
+
+\paragraph{Quotient forest.}\label{quotient-forest}
+
+Contract every component of \(L-B(L)\). The original bridges become edges of a quotient multigraph \(T\). Two distinct bridges cannot join the same pair of bridge-deleted components: paths inside those two components, together with the two bridges, would form a cycle containing both, contradicting that they are bridges. Thus \(T\) is a simple graph.
+
+To see that \(T\) is a forest, suppose that it contained a cycle. Within
+each contracted component on this cycle, choose a path joining the
+endpoints of the two incident quotient edges. Concatenating these paths
+with the corresponding bridges gives a closed walk in \(L\) that traverses
+each of those bridges exactly once. This is impossible: deleting a bridge
+separates its endpoints, so every closed walk crosses the resulting cut an
+even number of times. Hence \(T\) is a forest.
+
+A vertex \(C\in V(T)=\mathscr C\) is called \emph{active} if the bridge-deleted component \(C\) contains a hyperedge-node. For an active \(C\), the piece \(P_C\) consists of the hyperedges represented in \(C\), all point-nodes of \(C\), and the point endpoints of bridge incidences leaving hyperedge-nodes in \(C\). An inactive component contains no hyperedge-node and hence no incidence of \(L-B(L)\), so it is a singleton point-node.
+
+Every hyperedge now lies in a bipartite expansion piece. To reconstruct
+the system by one-point amalgamations, we need an order in which each new
+piece meets the preceding union in at most one point. The quotient forest
+provides this order.
+
+\begin{claim}[Running intersection]
+
+Every component of \(T\) contains an active vertex, because \(F\) has no isolated vertices. Choose an active root in each component, and order the active vertices by nondecreasing depth, with arbitrary order among equal-depth vertices. When an active component \(C\) is added, its piece \(P_C\) meets the union of the earlier pieces in at most one point.
+
+\end{claim}
+\begin{proof}[Proof of the claim]
+For a point \(p\in V(F)\), let \(X(p)\in\mathscr C\) be the component of \(L-B(L)\) containing the point-node \(p\). The active pieces containing \(p\) are precisely \(P_{X(p)}\), when \(X(p)\) is active, together with the pieces \(P_D\) at active neighbours \(D\) of \(X(p)\) whose corresponding original bridge has point endpoint \(p\). Thus the vertices of \(T\) indexing pieces that contain \(p\) are contained in the closed star centred at \(X(p)\).
+
+Suppose that \(p\in P_C\) also lies in an earlier piece. If \(X(p)=C\),
+every other piece containing \(p\) is indexed by a neighbour of \(C\). A tree
+has only one neighbour of \(C\) at smaller depth, namely its parent, so only
+that piece can be earlier. If \(X(p)\ne C\), then \(C\) is a neighbour of
+\(X(p)\). The vertex \(X(p)\) cannot be a child of \(C\), because then
+\(X(p)\) and all its children would be deeper than \(C\), leaving
+no earlier piece containing the point. Hence \(X(p)\) is the parent of \(C\). In either case, \(p\) is the
+point endpoint of the unique parent edge of \(C\). The same reasoning applies
+to every point shared with an earlier piece, so all such points coincide with
+this parent point \(p_C\), and
+
+\[
+P_C\cap\bigcup_{D\text{ earlier}}P_D\subseteq\{p_C\}.
+\]
+
+For a root active component the intersection is empty.
+\end{proof}
+
+Start with the root piece of each component and add the active pieces in
+the chosen order. An empty intersection calls for a disjoint union; an
+intersection equal to \(\{p_C\}\) calls for a one-point amalgamation.
+Several earlier pieces may already contain the same inactive attachment
+point. This causes no extra identification: the new step still uses only
+that one existing vertex.
+
+The identity maps from the pieces into \(F\) assemble inductively to an
+incidence isomorphism onto the union of the pieces already added.  By the
+running-intersection claim, the next piece and the preceding union are either
+disjoint or meet exactly at the point used in the amalgamation, so no
+unintended identification is introduced.  The piece hyperedge sets are
+disjoint and partition \(E(F)\), and their vertex sets cover \(V(F)\).
+After all active pieces have been added, the resulting subsystem is \(F\).
+Different components of \(T\) are combined by disjoint union, proving
+\(F\in\mathcal B\).
+\end{proof}
+
+This proves
+
+\begin{equation}
+(3)\Longrightarrow(2). \label{eq-legacy-5-2}
+\end{equation}
+
+Combining \eqref{eq-legacy-5-1} and \eqref{eq-legacy-5-2},
+
+\begin{equation}
+(2)\Longleftrightarrow(3). \label{eq-legacy-5-3}
+\end{equation}
+
+\Needspace{22\baselineskip}
+\begin{samepage}
+\begin{theorem}[Canonical atom normal form]
+\label{theorem-canonical-atom-normal-form}
+Let $F$ be a finite triple system without isolated points satisfying the three
+intrinsic conditions in Theorem~A.  Its hyperedges admit a canonical partition
+into \emph{atoms} with the following properties.
+\begin{enumerate}
+\item Every atom is either one triple or $J^+$ for a finite $2$-connected
+simple bipartite graph $J$.
+\item Two distinct atoms meet in at most one point.  The bipartite incidence
+graph between atoms and points belonging to at least two atoms is a forest.
+\item The atom partition, the nontrivial cores $J$ up to graph isomorphism, and
+the atom--point forest are determined by $F$.
+\end{enumerate}
+Conversely, every forest assembly of these atoms by disjoint unions and
+one-point amalgamations satisfies the intrinsic conditions.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+Let $L=I(F)$.  A \emph{cyclic block} is a maximal $2$-connected subgraph of
+$L$ containing a cycle.  Since every hyperedge-node has degree three and is
+incident with a bridge, its degree inside a cyclic block is two.  Suppressing
+the hyperedge-nodes in such a block $C$ gives a finite graph $J_C$ on the
+point-nodes of $C$.  It is simple by linearity and $2$-connected by standard
+block theory \citep{whitney1932,diestel2017}.  Its cycles correspond to Berge cycles of the same lengths, so
+$J_C$ is bipartite.
+
+For a hyperedge-node $e\in C$, the third incidence is a bridge.  Its point
+endpoint lies outside $C$, since otherwise that incidence would lie on a
+cycle.  These third points are pairwise distinct as $e$ varies in $C$;
+otherwise a path inside $C$ between two hyperedge-nodes, completed through the
+common third point, would put both bridge incidences on a cycle.  The
+hyperedges represented in $C$ therefore form exactly $J_C^+$.
+
+A hyperedge-node outside every cyclic block has no nonbridge incidence and
+contributes one single-triple atom.  Thus the atoms partition the hyperedges.
+Two atoms cannot share two points, since paths inside the two atoms would
+produce a Levi cycle crossing two cyclic blocks.  Similarly, a cycle in the
+atom--shared-point incidence graph expands to a closed Levi walk and hence to
+a Levi cycle crossing atom boundaries.  The incidence graph is therefore a
+forest.  Cyclic blocks and the block--cut forest are canonical, proving the
+forward statement.  The converse follows because an atomic expansion is
+linear, has a private bridge at each hyperedge-node, and has only even Berge
+cycles, while a forest of one-point sums preserves these properties.
+\end{proof}
+
+The underlying graph operations are classical. Tarjan's algorithm finds
+bridges and bridge-connected components \citep{tarjan1974}, and depth-first
+search finds biconnected components \citep{tarjan1972}. These algorithms
+are separate from the structural identification proved above. We do not
+assert a verified running-time bound for the Lean development.
+
+Call a connected triple system with at least one hyperedge \emph{one-point
+indecomposable} if it cannot be written as a one-point amalgamation of two
+systems that both contain a hyperedge.
+
+\Needspace{11\baselineskip}
+\begin{samepage}
+\begin{corollary}[Minimal generators and one-point indecomposables]
+\label{corollary-minimal-generators-indecomposables}
+Up to isomorphism, the class $\mathcal B$ is generated by finite edgeless
+systems, one triple, and $J^+$ for finite $2$-connected simple bipartite graphs
+$J$, under finite disjoint unions and one-point amalgamations.  A connected
+reduced obligatory system with at least one hyperedge is
+one-point indecomposable if and only if it is one triple or $J^+$ for a finite
+$2$-connected simple bipartite graph $J$.
+\end{corollary}
+\end{samepage}
+\begin{proof}
+The theorem decomposes every reduced member of $\mathcal B$ into the displayed
+atoms; isolated points are restored by an edgeless factor.  For the
+indecomposability assertion, the system is connected. If the atom forest has
+at least two atom-nodes, a leaf atom separates from the rest at its unique
+shared point.  Conversely, one triple is indecomposable, and if $J$ is
+$2$-connected then deleting any point of $J^+$ cannot separate its
+hyperedge-nodes into two nonempty classes: a private point is a leaf, while a
+core point leaves $J$ connected.  Hence $J^+$ is indecomposable.
+\end{proof}
+
+\begin{remark}[Blocks and the earlier reduction]
+\label{remark-komjath-block-reduction}
+Komj\'ath proved that a finite triple system is obligatory if and only if all
+of its $2$-connected components are obligatory \citep{komjath2001}.  General
+hypergraph block decomposition and its relation to the incidence graph are
+classical; see \citet{whitney1932}, \citet[Chapter~3]{diestel2017}, and, for the hypergraph formulation, \citet{bahmanian2015}.  For the reduced
+$3$-uniform systems considered here, the canonical atoms in
+Theorem~\ref{theorem-canonical-atom-normal-form} are precisely these maximal
+nonseparable edge-supported blocks.  The canonical atom theorem identifies the allowable block types, and the
+finite spectra below quantify the systems assembled from those types.
+\end{remark}
+
+\begin{samepage}
+\begin{corollary}[Block formulation of the classification]
+\label{corollary-block-formulation}
+Let $F$ be a finite triple system.  After isolated points are deleted, $F$ is
+obligatory if and only if every nonempty block of $F^\circ$ is either one
+triple or $J^+$ for a finite $2$-connected simple bipartite graph $J$.
+\end{corollary}
+\end{samepage}
+\begin{proof}
+If $E(F^\circ)=\varnothing$, then $F^\circ$ is empty and the assertion follows
+from Lemma~\ref{lemma-1.1-isolated-vertex-reduction}.  Otherwise suppose first
+that $F$ is obligatory.  Lemma~\ref{lemma-1.1-isolated-vertex-reduction}
+gives that $F^\circ$ is obligatory, and Komj\'ath's reduction gives
+obligatoriness of each of its blocks.  A block is one-point indecomposable,
+so Corollary~\ref{corollary-minimal-generators-indecomposables} gives exactly
+the displayed list.
+
+Conversely, each displayed block is obligatory by the positive expansion
+result (the one-triple case included).  Komj\'ath's reduction therefore makes
+$F^\circ$ obligatory, and Lemma~\ref{lemma-1.1-isolated-vertex-reduction}
+restores the isolated points.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\section{Finite parameter consequences}\label{finite-parameter-consequences}
+
+We now determine the possible numbers of vertices, hyperedges and
+components. A triple system is \emph{connected} when its Levi graph is
+connected. We first work without isolated vertices. For an integer
+$r\ge1$, set
+\[
+q(r)=\left\lceil2\sqrt r\right\rceil.
+\]
+
+\begin{samepage}
+\begin{proposition}[Edge-deletion form of the bridge condition]
+\label{proposition-edge-deletion-bridge-condition}
+Let $F$ be a finite triple system and let $e=\{x,y,z\}\in E(F)$.  The
+hyperedge-node $e$ has no incident bridge in $I(F)$ if and only if $x,y,z$
+lie in one connected component after the hyperedge $e$ is deleted and all
+points are retained.  Consequently the bridge condition in Theorem~A is
+equivalent to the following hypergraph-native condition:
+\[
+\begin{gathered}
+\text{for every }e\in E(F^\circ),\text{ deleting }e\\
+\text{separates its three points into at least two components.}
+\end{gathered}
+\]
+\end{proposition}
+\end{samepage}
+\begin{proof}
+Fix $x\in e$.  The Levi incidence $xe$ is not a bridge precisely when there
+is an alternative path from $e$ to $x$ after that incidence is deleted.  A
+simple such path leaves $e$ through $y$ or $z$ and thereafter lies entirely
+in the Levi graph of $F-e$.  Thus $xe$ is non-bridging exactly when $x$ is
+connected in $F-e$ to at least one of the other two points of $e$.
+
+If all three incidences at $e$ are non-bridging, each of $x,y,z$ is
+connected to another of these three points after the hyperedge is removed.
+Their component partition therefore has no singleton block. For three
+points this forces one block, so all three are connected in $F-e$.
+The converse follows by reversing the same paths.
+\end{proof}
+
+\begin{samepage}
+\begin{lemma}[Bipartite shadow]
+\label{lemma-bipartite-shadow}
+Let $F$ be an obligatory finite triple system with no isolated vertices and
+at least one hyperedge.  There is a finite bipartite graph $J$, without
+isolated vertices, such that
+\[
+|E(J)|=|E(F)|,\qquad |V(J)|=|V(F)|-|E(F)|,
+\]
+and $J$ has the same number of connected components as $F$.  Conversely, for
+every finite bipartite graph $J$ without isolated vertices, the expansion
+$J^+$ is obligatory and has these parameter relations.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+By Theorem~A and Proposition~\ref{proposition-5.2-bridge-block-decomposition},
+each connected component $H$ of $F$ is obtained by one-point amalgamations
+from connected expansion pieces
+\[
+J_1^+,\ldots,J_k^+,
+\]
+where each $J_i$ is a connected bipartite graph.  Disconnected graph pieces
+may simply be split into their connected components.  Write
+$m_i=|E(J_i)|$ and $s_i=|V(J_i)|$.  Since $H$ is connected, its $k$ pieces
+are joined by exactly $k-1$ one-point identifications.  Hence
+\begin{equation}
+|E(H)|=\sum_{i=1}^k m_i,
+\qquad
+|V(H)|=\sum_{i=1}^k(m_i+s_i)-(k-1).
+\label{eq-legacy-10-1}
+\end{equation}
+
+Take one-point sums of the ordinary graphs $J_1,\ldots,J_k$ along any tree on
+the $k$ indices.  Before each identification, interchange the two
+bipartition classes of the new factor if necessary.  The resulting graph
+$J_H$ is connected and bipartite, and \eqref{eq-legacy-10-1} gives
+\[
+|E(J_H)|=|E(H)|,
+\qquad
+|V(J_H)|=|V(H)|-|E(H)|.
+\]
+Take the disjoint union of these shadows over the components of $F$.
+This proves the forward assertion. Conversely, expanding a bipartite
+graph gives an obligatory system by Theorem~A, and the definition of
+$J^+$ gives the stated counts.
+\end{proof}
+
+\begin{samepage}
+\begin{theorem}[Exact order--size--component spectrum]
+\label{theorem-order-size-component-spectrum}
+Let $m\ge1$, $1\le c\le m$, and $n$ be integers.  There exists an obligatory
+triple system $F$ with no isolated vertices, exactly $m$ hyperedges, exactly
+$n$ vertices, and exactly $c$ connected components if and only if
+\begin{equation}
+\boxed{
+ m+2(c-1)+\left\lceil2\sqrt{m-c+1}\right\rceil
+ \le n\le 2m+c.
+}
+\label{eq-legacy-10-2}
+\end{equation}
+Every integer in this interval occurs.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+We begin with the corresponding elementary graph fact.  A connected simple
+bipartite graph with $r\ge1$ edges and $s$ vertices exists if and only if
+\begin{equation}
+q(r)\le s\le r+1.
+\label{eq-legacy-10-3}
+\end{equation}
+Indeed, connectedness gives $r\ge s-1$.  If the bipartition has sizes $a,b$,
+then
+\[
+r\le ab\le\left\lfloor\frac{s^2}{4}\right\rfloor,
+\]
+which is equivalent to $s\ge q(r)$.  Conversely,
+$K_{\lfloor s/2\rfloor,\lceil s/2\rceil}$ contains a spanning tree, and
+starting with that tree and adding arbitrary unused edges realises every edge
+count between $s-1$ and $\lfloor s^2/4\rfloor$.
+
+Apply Lemma~\ref{lemma-bipartite-shadow}.  Let the $c$ connected components of
+the shadow have positive edge counts $m_1,\ldots,m_c$, where
+$\sum_i m_i=m$.  If their orders are $s_i$, then \eqref{eq-legacy-10-3} gives
+\begin{equation}
+\sum_{i=1}^c q(m_i)\le \sum_{i=1}^c s_i\le m+c.
+\label{eq-legacy-10-4}
+\end{equation}
+For positive integers $a,b$,
+\begin{equation}
+q(a)+q(b)\ge q(a+b-1)+2.
+\label{eq-legacy-10-5}
+\end{equation}
+To see this, note that
+\[
+\sqrt a+\sqrt b\ge\sqrt{a+b-1}+1,
+\]
+because, after squaring, the assertion reduces to
+$(a-1)(b-1)\ge0$; taking ceilings gives \eqref{eq-legacy-10-5}.  Repeatedly
+applying \eqref{eq-legacy-10-5} to the left side of \eqref{eq-legacy-10-4} yields
+\[
+\sum_{i=1}^c q(m_i)
+\ge q(m-c+1)+2(c-1).
+\]
+The shadow has $n-m$ vertices, so these inequalities give \eqref{eq-legacy-10-2}.
+
+To attain the full interval, put $M=m-c+1$ and take $c-1$ components
+equal to $K_2$. By \eqref{eq-legacy-10-3}, a final connected bipartite
+component with $M$ edges can have any order from $q(M)$ through $M+1$.
+The disjoint union therefore has every shadow order from
+$q(M)+2(c-1)$ through $m+c$. Its expansion adds exactly $m$ private
+vertices, attaining every integer in \eqref{eq-legacy-10-2}.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}[Connected and unrestricted spectra]
+\label{corollary-connected-order-size-spectrum}
+For $m\ge1$:
+\begin{enumerate}
+\item a connected obligatory triple system without isolated vertices has
+$m$ hyperedges and $n$ vertices if and only if
+\[
+m+\left\lceil2\sqrt m\right\rceil\le n\le2m+1;
+\]
+\item without prescribing the number of components, a reduced obligatory
+triple system has $m$ hyperedges and $n$ vertices if and only if
+\[
+m+\left\lceil2\sqrt m\right\rceil\le n\le3m;
+\]
+\item if isolated vertices are permitted, an obligatory triple system with
+$m$ hyperedges and $n$ vertices exists if and only if
+\[
+n\ge m+\left\lceil2\sqrt m\right\rceil.
+\]
+\end{enumerate}
+\end{corollary}
+\end{samepage}
+\begin{proof}
+The first assertion is Theorem~\ref{theorem-order-size-component-spectrum}
+with $c=1$.  For the second, the connected interval covers through $2m+1$;
+for $n>2m+1$, take $c=n-2m$ and use the upper endpoint $n=2m+c$ of \eqref{eq-legacy-10-2}.
+The largest possible value is obtained from $m$ disjoint triples.  The final
+assertion follows by adjoining arbitrary isolated vertices.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}[Size spectrum at fixed order]
+\label{corollary-fixed-order-size-spectrum}
+Let $c\ge1$ and $n\ge3c$.  A reduced obligatory triple system with exactly
+$n$ vertices, $c$ connected components, and $m$ hyperedges exists if and only
+if
+\begin{equation}
+\boxed{
+\left\lceil\frac{n-c}{2}\right\rceil
+\le m\le
+n-2c+4-\left\lceil2\sqrt{n-3c+4}\right\rceil.
+}
+\label{eq-legacy-10-6}
+\end{equation}
+Consequently, a reduced obligatory triple system with exactly $c$ connected
+components and $n$ vertices exists if and only if
+\begin{equation}
+n=3c,\qquad n=3c+2,\qquad\text{or}\qquad n\ge3c+4.
+\label{eq-legacy-10-7}
+\end{equation}
+\end{corollary}
+\end{samepage}
+\begin{proof}
+The upper-order inequality in \eqref{eq-legacy-10-2} is equivalent to
+$m\ge\lceil(n-c)/2\rceil$.  For the other inequality put
+\[
+M=m-c+1,\qquad N=n-3c+3.
+\]
+It becomes
+\begin{equation}
+M+\left\lceil2\sqrt M\right\rceil\le N.
+\label{eq-legacy-10-8}
+\end{equation}
+For integers $N\ge3$ and $M\ge1$, the largest $M$ satisfying \eqref{eq-legacy-10-8} is
+\begin{equation}
+U=N+2-\left\lceil2\sqrt{N+1}\right\rceil.
+\label{eq-legacy-10-9}
+\end{equation}
+Indeed, write $k=\lceil2\sqrt{N+1}\rceil$.  Since
+$k^2\ge4(N+1)$,
+\[
+4U=4N+8-4k\le(k-2)^2,
+\]
+so $\lceil2\sqrt U\rceil\le k-2$ and
+$U+\lceil2\sqrt U\rceil\le N$.  On the other hand,
+$(k-1)^2<4(N+1)$ gives
+\[
+(k-3)^2<4(N+3-k)=4(U+1),
+\]
+so $\lceil2\sqrt{U+1}\rceil\ge k-2$ and
+$(U+1)+\lceil2\sqrt{U+1}\rceil\ge N+1$.  The left side of \eqref{eq-legacy-10-8} is
+strictly increasing in $M$, proving \eqref{eq-legacy-10-9}.  Translating back to $m$ gives
+\eqref{eq-legacy-10-6}.
+
+For \eqref{eq-legacy-10-7}, Corollary~\ref{corollary-connected-order-size-spectrum} shows that
+a connected reduced obligatory system has order $3$, order $5$, or any order
+at least $7$.  The first two statements come from $m=1,2$.  For $m\ge3$, the
+connected intervals have no gaps because
+$\lceil2\sqrt{m+1}\rceil\le m+1$ for $m+1\ge4$.  Thus every component has
+order
+\[
+3+r,\qquad r\in\{0,2\}\cup[4,\infty).
+\]
+The sum of $c$ such increments is again $0$, $2$, or any integer at least
+$4$: use one nonzero increment and take all remaining increments to be zero.
+The increments $1$ and $3$ are impossible.  This proves \eqref{eq-legacy-10-7}.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}[Exact Levi cycle-rank spectrum]
+\label{corollary-levi-cycle-rank-spectrum}
+Let $F$ be reduced and obligatory, with $m$ hyperedges, $n$ vertices, and $c$
+connected components.  The cyclomatic number of its Levi graph is
+\begin{equation}
+\beta(I(F))=|E(I(F))|-|V(I(F))|+c=2m-n+c.
+\label{eq-legacy-10-10}
+\end{equation}
+For fixed integers $m\ge1$ and $1\le c\le m$, every integer in the interval
+\begin{equation}
+0\le\beta(I(F))\le
+m-c+2-\left\lceil2\sqrt{m-c+1}\right\rceil
+\label{eq-legacy-10-11}
+\end{equation}
+occurs, and no other value occurs.  In particular,
+\[
+|V(F)|=2|E(F)|+c
+\quad\Longleftrightarrow\quad
+I(F)\text{ is a forest}.
+\]
+\end{corollary}
+\end{samepage}
+\begin{proof}
+The Levi graph has $n+m$ vertices, $3m$ incidence edges, and $c$ components,
+which gives \eqref{eq-legacy-10-10}.  Substitution of the two endpoints in \eqref{eq-legacy-10-2} gives
+\eqref{eq-legacy-10-11}, and every intermediate value occurs because every intermediate order
+does.  A finite graph has cyclomatic number zero exactly when it is a forest.
+\end{proof}
+
+\subsection{Canonical atoms and structural spectra}
+\label{canonical-atoms-and-structural-spectra}
+
+For a connected reduced obligatory system $F$, put
+\[
+s=|V(F)|-|E(F)|,
+\qquad
+\beta=2|E(F)|-|V(F)|+1.
+\]
+Thus $s$ is the order of a connected bipartite shadow and $\beta$ is its
+cycle rank.  Let $a(F)$ denote the number of canonical atoms from
+Theorem~\ref{theorem-canonical-atom-normal-form}.
+
+\begin{samepage}
+\begin{lemma}[Minimum order at fixed cyclic rank]
+\label{lemma-minimum-order-fixed-cyclic-rank}
+Let $J$ be a finite $2$-connected simple bipartite graph of cycle rank
+$r=|E(J)|-|V(J)|+1\ge1$.  Then
+\begin{equation}
+|V(J)|\ge 2+q(r).
+\label{eq-legacy-10-12}
+\end{equation}
+For $r\ge2$, every order $v\ge2+q(r)$ occurs.  For $r=1$, the possible orders
+are exactly the even integers $v\ge4$.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+Writing $v=|V(J)|$, the bipartite extremal bound gives
+\[
+r\le\left\lfloor\frac{v^2}{4}\right\rfloor-v+1
+ =\left\lfloor\frac{(v-2)^2}{4}\right\rfloor,
+\]
+which is equivalent to \eqref{eq-legacy-10-12}.  If $v$ is even, start with the spanning cycle
+$C_v$ in the balanced complete bipartite graph and add edges until the desired
+rank is reached.  If $v$ is odd, start with $C_{v-1}$ and add the remaining
+vertex with two neighbours in the opposite bipartition class; this is
+$2$-connected and has rank two.  Add arbitrary missing cross-edges.  These
+constructions realise every allowed $r\ge2$.  A $2$-connected graph of rank one
+is a cycle, which is bipartite exactly when its order is even.
+\end{proof}
+
+\begin{samepage}
+\begin{theorem}[Exact canonical atom-count spectrum]
+\label{theorem-exact-canonical-atom-count-spectrum}
+Fix nonnegative integers $s,\beta$ satisfying either $\beta=0$ and $s\ge2$,
+or $\beta\ge1$ and $s\ge2+q(\beta)$.  Let $F$ range over connected reduced
+obligatory systems with at least one hyperedge, shadow order $s$ and cycle
+rank $\beta$.  The possible values $k=a(F)$ are exactly
+\begin{equation}
+\begin{array}{ll}
+\beta=0:
+  & k=s-1,\\[1mm]
+\beta=1:
+  & 1\le k\le s-3,\quad k\equiv s+1\pmod 2,\\[1mm]
+\beta\ge2:
+  & 1\le k\le s-1-q(\beta).
+\end{array}
+\label{eq-legacy-10-13}
+\end{equation}
+For $\beta\ge1$, the maximum is
+\begin{equation}
+a_{\max}(s,\beta)=s-1-q(\beta).
+\label{eq-legacy-10-14}
+\end{equation}
+Every maximiser has one minimum-order cyclic atom carrying the full rank
+$\beta$, and every other atom is one triple.  The parity obstruction in the
+rank-one line is the only gap in any atom-count spectrum.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+Represent each single-triple atom as the expansion of a one-edge graph.
+Let the atom cores be $J_i$, with $v_i=|V(J_i)|$,
+$e_i=|E(J_i)|$, and $r_i=e_i-v_i+1$.  Since a tree of $k$ atoms makes
+$k-1$ one-point identifications,
+\begin{equation}
+s=1+\sum_i(v_i-1),
+\qquad
+\beta=\sum_i r_i.
+\label{eq-legacy-10-15}
+\end{equation}
+If $\beta=0$, every atom is one triple and \eqref{eq-legacy-10-15} gives $k=s-1$.
+If $\beta=1$, there is one cyclic atom, whose core is an even cycle of order
+$v\ge4$; the remaining atoms are single triples, so
+$s=k+v-1$.  This is exactly the middle line of \eqref{eq-legacy-10-13}.
+
+Suppose $\beta\ge2$.  For positive integers $a,b$, the inequality
+$\sqrt a+\sqrt b\ge\sqrt{a+b-1}+1$ follows after squaring from
+$(a-1)(b-1)\ge0$.  Hence
+$q(a)+q(b)\ge q(a+b-1)+2\ge q(a+b)+1$, where the second
+inequality uses that $q$ increases by at most one between consecutive integers.
+Apply this inequality to the positive-rank atom cores.  Together with
+Lemma~\ref{lemma-minimum-order-fixed-cyclic-rank}, it gives
+\[
+s\ge1+k+q(\beta),
+\]
+so $k\le s-1-q(\beta)$.  Conversely, for every integer in the displayed
+interval choose one cyclic core of rank $\beta$ and order $s-k+1$, supplied by
+the lemma, and attach $k-1$ single-triple atoms.  Combining two positive-rank
+cores incurs a strict surplus in the preceding bound.  Equality in
+\eqref{eq-legacy-10-14} therefore forces one positive-rank atom of minimum
+order, proving the rigidity statement.
+\end{proof}
+
+The equality case determines how cyclic rank is distributed: all positive
+rank lies in one atom of minimum order. It does not determine the
+graph-isomorphism type of that atom's core from the numerical parameters
+alone.
+
+
+\begin{example}[A parity-sensitive feasibility test]\label{example-atom-parity}
+Take a connected reduced obligatory system with $s=8$ and $\beta=1$.
+Theorem~\ref{theorem-exact-canonical-atom-count-spectrum} gives
+$k\in\{1,3,5\}$, and each value occurs.  The corresponding cyclic cores
+can be taken to be $C_8,C_6,C_4$, respectively, with zero, two or four
+single-triple atoms attached by one-point amalgamations.  Each system has
+eight hyperedges and sixteen vertices.  The even values of $k$ are excluded
+by the rank-one parity condition, rather than by a failure of the size bound.
+\end{example}
+
+
+\Needspace{12\baselineskip}
+\section{Supported decompositions and exact piece counts}
+\label{sec:supported-decompositions}
+
+We now keep a system fixed and ask which of its atoms can be joined into
+larger pieces. At each shared point, we record which incident atoms belong
+together. Throughout this section $F$ is reduced, obligatory and has at
+least one hyperedge. A \emph{supported piece} is a nonempty set of original
+hyperedges together with all their incident points. Thus neither the
+hyperedges nor their vertex incidences are changed.
+
+\begin{samepage}
+\begin{theorem}[Local product for supported decompositions]
+\label{lemma-local-decomposition-lattice-product}
+Let $F$ be reduced and obligatory with at least one hyperedge.  Let
+$\mathcal A(F)$ be its canonical atoms, let $S(F)$ be the points belonging to
+at least two atoms, and put
+\[
+ \mu(p)=|\{A\in\mathcal A(F):p\in V(A)\}|.
+\]
+Let $\mathcal D(F)$ be the set of partitions of $E(F)$ into nonempty connected
+supported pieces such that two pieces meet in at most one point and the
+piece--shared-point incidence graph is a forest, ordered by refinement.  Then
+$\mathcal D(F)$ is a lattice and
+\begin{equation}
+ \mathcal D(F)\cong\prod_{p\in S(F)}\Pi_{\mu(p)},
+ \label{eq-decomposition-product}
+\end{equation}
+where $\Pi_r$ denotes the partition lattice of an $r$-element set.  The empty product in \eqref{eq-decomposition-product} is the one-element lattice.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+A supported one-point forest decomposition cannot split a block. Suppose
+that two hyperedges of one block lie in different pieces. The unique path
+between those pieces in the piece--shared-point forest contains a point
+whose deletion separates the two hyperedges. This contradicts
+nonseparability of the block. Here deletion removes a point-node of the Levi graph and retains
+all hyperedge-nodes. Such a deletion cannot separate the hyperedge-nodes
+of an atom: this is immediate for a single triple and follows from
+$2$-connectivity of the core for an expansion $J^+$.
+Thus every element of $\mathcal D(F)$ is a coarsening of the canonical
+atom decomposition.
+
+For a shared point $p$, put two incident atoms in the same local block
+when they lie in the same supported piece. This partitions the $\mu(p)$
+atoms through $p$ and gives an element of $\Pi_{\mu(p)}$.
+Conversely, choose a partition at each shared point and generate an
+equivalence relation on all atoms from these local identifications.
+We describe its classes with an auxiliary forest. At each $p$, retain
+a central node $p$, insert a node $(p,B)$ for every local block $B$, join
+$p$ to $(p,B)$, and join $(p,B)$ to each atom in $B$. Replacing a star
+of a forest by this tree preserves acyclicity, so the auxiliary graph
+is again a forest.
+
+Delete the edges from the central nodes $p$ to their nodes $(p,B)$.  The
+components containing atoms are vertex-disjoint in the auxiliary graph
+and correspond exactly to the generated equivalence classes. The union
+of the original hyperedges in each class, with their unchanged incident
+points, is a connected supported piece.  Two different blocks at one $p$ cannot lie in
+the same component, since a path between them, together with their two edges
+to $p$, would give a cycle in the auxiliary graph.  Restore the deleted edges and contract these
+components in the full auxiliary graph, retaining the central nodes $p$.  The preceding acyclicity argument
+prevents repeated incidences between a contracted piece and $p$.  Delete each
+degree-one central node, which is now internal to one piece.  The resulting
+graph is precisely the piece--shared-point incidence graph and is still a
+forest.  In particular, two pieces cannot meet at two shared points.
+Restriction recovers the prescribed local partitions.  Conversely, a
+connected supported piece is recovered from its local identifications,
+since its atom nodes are connected through the shared points it contains.
+Thus the constructions are inverse and preserve refinement, proving
+\eqref{eq-decomposition-product}.  For the related theory of connected set partitions and bond
+lattices, see \citet{simon2011} and \citet[Lecture~2]{stanley2007}.
+The factors here are full partition lattices on the atoms through each
+shared point, not the bond lattice of the incidence forest itself.
+A point shared by two atoms contributes a factor that is a two-element
+chain. Three atoms through one point give the five-element diamond
+$\Pi_3\cong M_3$, which is not distributive \citep[Chapter~II, Theorem~101]{gratzer2011}.
+
+\end{proof}
+
+
+\begin{samepage}
+\begin{theorem}[Exact piece accounting]\label{theorem-piece-accounting}
+Let $k=|\mathcal A(F)|$.  For $D\in\mathcal D(F)$, let $p(D)$ be its
+number of actual pieces, and let $b_p(D)$ be the number of blocks of its
+local partition at $p\in S(F)$.  Define
+\[
+ \delta(D)=\sum_{p\in S(F)}\bigl(\mu(p)-b_p(D)\bigr).
+\]
+Then every summand is nonnegative, and
+\begin{equation}\label{eq-piece-deficit}
+ p(D)+\delta(D)=k.
+\end{equation}
+In particular, $\delta(D)=k-p(D)$ is the actual piece deficit.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+A partition of a $\mu(p)$-element set has at most $\mu(p)$ blocks.
+Use the auxiliary forest from the proof of
+Theorem~\ref{lemma-local-decomposition-lattice-product}.  The canonical
+atom--point forest has $k+|S(F)|$ vertices and $c$ components, so
+$\sum_p\mu(p)=k+|S(F)|-c$.  Subdividing each shared-point star by the
+local block nodes preserves its component count.  Deleting the
+$\sum_p b_p(D)$ edges from the central point nodes to their block nodes
+increases the number of components by that amount.  Exactly $|S(F)|$
+components are now isolated central point nodes; the others contain the
+atoms of the actual pieces.  Hence
+\[
+ p(D)=c+\sum_p b_p(D)-|S(F)|
+     =k-\sum_p\bigl(\mu(p)-b_p(D)\bigr),
+\]
+which proves \eqref{eq-piece-deficit}.
+\end{proof}
+
+\begin{samepage}
+\begin{theorem}[Covers and local mergers]\label{theorem-supported-covers}
+For $D,D'\in\mathcal D(F)$, the following are equivalent:
+\begin{enumerate}
+\item $D'$ covers $D$ in refinement order;
+\item exactly one shared point has a changed local partition, and there
+the change merges two blocks;
+\item $D<D'$ and $p(D)=p(D')+1$;
+\item $D<D'$ and $\delta(D')=\delta(D)+1$.
+\end{enumerate}
+The shared point in the second condition is unique.  Thus an upward cover
+merges exactly two actual original-edge pieces.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+In a finite product, a cover changes exactly one coordinate, by a cover
+in that factor. In a partition lattice this means merging two blocks:
+merging more leaves an intermediate partition, while merging two leaves
+none. The order isomorphism in
+Theorem~\ref{lemma-local-decomposition-lattice-product} proves the first
+two conditions equivalent and makes the shared point unique.
+Theorem~\ref{theorem-piece-accounting} then shows that a cover reduces
+$p(D)$ by one and increases $\delta(D)$ by one.
+
+Any strict coarsening reduces the number of pieces: every local block
+count weakly decreases, and at least one decreases strictly. Thus, if
+$D<D'$ and the piece count drops by one, there can be no intermediate
+element, since that would require two strict drops. This proves the
+converse from the third condition. The third and fourth conditions are
+equivalent by \eqref{eq-piece-deficit}.
+\end{proof}
+
+
+\begin{proposition}[Least supported completion of merger requests]
+\label{prop:least-supported-completion}
+Fix $D_0\in\mathcal D(F)$ and sets $R^+,R^-\subseteq E(F)\times E(F)$.
+We seek a coarsening $D\ge D_0$ that puts each pair in $R^+$ in one piece
+and each pair in $R^-$ in different pieces. Splitting a piece of $D_0$ is
+not allowed. Let $Q_0$ be the actual piece--shared-point forest of $D_0$,
+and let $\rho(e)$ be the unique $D_0$-piece containing the original
+hyperedge $e$.
+
+A positive request joining different components of $F$ makes the problem
+infeasible. Otherwise, for every point $x$ shared by $D_0$-pieces, form a
+graph $H_x$ on the entire set
+$\mathcal C_x=\{C\in D_0:x\in V(C)\}$, including isolated vertices.
+For each $(e,f)\in R^+$, follow the unique path in $Q_0$ from $\rho(e)$
+to $\rho(f)$ and insert an edge $CC'$ in $H_x$ at each turn $C-x-C'$.
+Write $\nu_x=|\mathcal C_x|$, let $h_x$ be the number of components of
+$H_x$, and put $M=\sum_x(\nu_x-h_x)$.
+
+There is a unique finest supported coarsening $D_*$ satisfying $R^+$:
+for every $D\ge D_0$,
+\[
+ D\text{ satisfies }R^+\quad\Longleftrightarrow\quad D_*\le D.
+\]
+The joint requests are feasible exactly when $D_*$ separates every pair
+in $R^-$. In that case the minimum number of upward local covers is $M$,
+and
+\[
+ p(D_*)=p(D_0)-M,\qquad
+ \delta(D_*)-\delta(D_0)=M,\qquad 0\le M\le p(D_0)-c.
+\]
+Here $c$ is the number of components of $F$. All pieces are unions of
+unchanged original hyperedges.
+\end{proposition}
+\begin{proof}
+A connected union of $D_0$-pieces contains the whole $Q_0$-path between
+any two of its pieces. Indeed, a Levi path inside the union gives a walk
+in $Q_0$ using only its piece-nodes, and a walk in a forest contains the
+unique path between its endpoints. Therefore two starting pieces lie in
+the same coarsened piece exactly when every turn on their $Q_0$-path is
+identified locally. A path of length zero requires no identification.
+
+At each $x$, combine the local blocks of $D_0$ according to the components
+of $H_x$. The starting block for $C\in\mathcal C_x$ consists of its canonical
+atoms through $x$; it is nonempty because $C$ has an original edge through $x$.
+Other coordinates already have one block and remain unchanged.
+Theorem~\ref{lemma-local-decomposition-lattice-product} reconstructs a
+supported coarsening $D_*$. The path observation shows that it satisfies
+every positive request. Conversely, any coarsening satisfying a request
+must identify every turn of its path, hence every component of every
+$H_x$. Coordinatewise refinement gives $D_*\le D$.
+
+If $D_*$ merges a forbidden pair, every $D\ge D_*$ also merges it.
+Otherwise $D_*$ satisfies both sets of requests. For a negative pair
+in one component, separation means that some turn on its path has
+endpoints in different components of $H_x$. A negative pair already
+inside one $D_0$-piece is therefore impossible to satisfy. A pair in
+different components is always separated.
+
+The local block count drops from $\nu_x$ to $h_x$ at $x$.
+Theorem~\ref{theorem-piece-accounting} gives the two equalities.
+The forest $Q_0$ has $p(D_0)+|S_0|$ vertices and $c$ components, where
+$S_0$ is its shared-point set. Hence
+$\sum_x(\nu_x-1)=p(D_0)-c$, proving the bound on $M$.
+Choose a spanning tree in each nontrivial component of every $H_x$.
+Moves at other points leave this coordinate unchanged.
+The selected links, in any order, merge distinct current local blocks:
+a redundant link would create a cycle in that selected tree.
+Theorem~\ref{theorem-supported-covers} therefore gives exactly $M$ covers
+ending at $D_*$. Every successful upward sequence ends at a coarsening of
+$D_*$, so must reduce the piece count by at least $M$.
+\end{proof}
+
+The finest completion depends on where the pieces meet. Start with three
+single-triple pieces, the sole positive request $(e_1,e_3)$ and no negative
+requests. If all three triples share one point, the finest completion
+leaves $e_2$ separate. If instead consecutive triples meet at distinct
+points, forming the loose chain $e_1-a-e_2-b-e_3$, the same request forces
+both intervening turns and joins all three pieces.
+Counts of vertices, edges and atoms alone do not record this difference.
+
+\begin{corollary}[Minimum number of local changes]
+\label{cor:supported-distance}
+Give each cover or reverse cover of \(\mathcal D(F)\) unit cost, and let
+\(d(D,E)\) be the minimum number of these local changes from \(D\) to \(E\).
+Write \(D\vee E\) for the least common coarsening in \(\mathcal D(F)\).
+Then
+\[
+ d(D,E)=p(D)+p(E)-2p(D\vee E).
+\]
+A shortest path first merges from \(D\) to \(D\vee E\), then splits to \(E\).
+If \(F\) has \(k\) atoms and \(c\) components, the diameter of this graph of
+decompositions is \(k-c\).
+\end{corollary}
+\begin{proof}
+The distance formula for a partition lattice is classical; see the rank
+case of \citet[Section~5, Proposition~11]{rossi2015}.
+Here is the argument in the present coordinates.
+For \(r\ge1\), let \(P,Q\) be partitions of an \(r\)-element set,
+let \(b(P)\) count blocks and set
+\[
+ \psi_Q(P)=b(P)+b(Q)-2b(P\vee Q).
+\]
+Merging two blocks of \(P\) decreases \(b(P)\) by one. It either leaves
+\(b(P\vee Q)\) unchanged or decreases it by one. To see this, form the
+bipartite block-intersection graph of \(P\) and \(Q\): its vertices are
+the blocks of the two partitions, and two blocks from opposite sides are
+adjacent when they intersect. Each connected component gives one block of
+their least common coarsening. The merge identifies two vertices in the
+same or different components. Thus each cover or reverse cover changes \(\psi_Q\)
+by exactly one in absolute value. Since \(\psi_Q(Q)=0\), every path from
+\(P\) to \(Q\) has length at least \(\psi_Q(P)\). The path through \(P\vee Q\)
+has exactly that length.
+
+In the product \eqref{eq-decomposition-product}, one move changes exactly
+one coordinate. Distances therefore add. Substituting
+\(p(D)=c+\sum_p b_p(D)-|S(F)|\) gives the displayed formula.
+For the diameter bound, the bipartite block-intersection multigraph of
+\(P,Q\), with one edge per underlying element, has \(r\) edges,
+\(b(P)+b(Q)\) vertices and \(b(P\vee Q)\) components. Hence
+\[
+ b(P)+b(Q)-2b(P\vee Q)\le r-b(P\vee Q)\le r-1.
+\]
+The discrete and one-block partitions attain \(r-1\). Consequently the
+product diameter is
+\(\sum_{p\in S(F)}(\mu(p)-1)=k-c\), by the atom--point forest identity.
+The empty product has diameter zero, as does the formula when \(k=c\).
+\end{proof}
+
+
+\begin{example}[Three triples through one point]\label{example-three-triples}
+Let the hyperedges be
+\[
+ e_i=\{o,a_i,b_i\},\qquad 1\le i\le3,
+\]
+with all six noncentral points distinct.  The Levi graph is a tree, and
+the three single triples are the canonical atoms.  There is one shared
+point, $o$, and its incident-atom star has size three.  Thus
+$\mathcal D(F)\cong\Pi_3$.  The five supported decompositions are
+\[
+\begin{array}{c|c|c}
+\text{partition of the hyperedges}&p(D)&\delta(D)\\ \hline
+e_1\mid e_2\mid e_3&3&0\\
+e_1e_2\mid e_3,\quad e_1e_3\mid e_2,\quad e_2e_3\mid e_1&2&1\\
+e_1e_2e_3&1&2
+\end{array}
+\]
+A local merger at $o$ changes the global count by exactly one.  The
+example uses a specified actual system; no realization theorem for an
+arbitrary prescribed atom list is needed.
+\end{example}
+
+For a fixed system, the local partitions therefore determine the finest
+completion of merger requests and the minimum number of mergers needed.
+The parameter spectra can rule out impossible numerical data before a
+construction is attempted. We make no running-time claim for enumeration
+or optimization.
+
+
+\section*{Scope of formal verification}
+
+The classification, canonical reconstruction, finite spectra and supported
+decomposition interfaces used here belong to the preserved kernel-checked
+Lean~4 development \citep{demoura2021,mathlib2020}.  Appendix~\ref{appendix-formalization}
+lists the relevant declarations and preserved validation records. Every
+use retains the exact assumptions on finiteness, isolated points and
+connectedness, as well as any requirement that the vertex and hyperedge
+sets remain fixed. The small examples are elementary consequences of those
+statements; they are not presented as separate Lean results.
+The merger completion in Proposition~\ref{prop:least-supported-completion}
+and the distance and diameter in Corollary~\ref{cor:supported-distance}
+are proved in the text and are not claimed as separately formalised.
+
+Formal verification checks a precise statement. Matching that statement
+to the prose remains a mathematical responsibility
+\citep{avigadharrison2014}. As explained in the appendix, parts of the
+Lean classification proof use different intermediate arguments. This
+paper neither needs nor claims verification of density inequalities,
+realization of arbitrary prescribed atom profiles, results on lattice
+height or general counting-coefficient bounds.
+
+\appendix
+\section{A proof of the classification}\label{appendix-classification}
+
+This appendix completes the proof of Theorem~A by giving the embedding
+arguments for hosts of uncountable chromatic number. The equivalence of
+the two finite descriptions was proved in
+Section~\ref{equivalence-of-the-constructive-and-intrinsic-descriptions}.
+We first show that bipartite expansions are obligatory and that the
+allowed operations preserve obligatoriness. We then construct a host
+avoiding each finite system that fails the intrinsic criterion.
+All embeddings are injective and non-induced, and all arguments are in ZFC.
+
+\subsection{Finite reductions and colouring tools}
+
+\begin{lemma}[Isolated-vertex reduction]\label{lemma-1.1-isolated-vertex-reduction}
+
+Let \(F\) be a finite triple system and let \(F^\circ\) be obtained by deleting all isolated vertices. Then
+
+\[
+F\text{ is obligatory}\iff F^\circ\text{ is obligatory},
+\]
+
+and
+
+\[
+F\in\mathcal B\iff F^\circ\in\mathcal B.
+\]
+
+\end{lemma}
+\begin{proof}
+Suppose \(F^\circ\) is obligatory and \(H\) has uncountable chromatic number. Then \(H\) has infinitely many vertices. Embed the finite system \(F^\circ\), then send the isolated vertices of \(F\) to distinct unused host vertices. Because containment is non-induced, additional host edges do not affect the embedding. The converse holds because \(F^\circ\) is a subhypergraph of \(F\).
+
+For membership in \(\mathcal B\), the implication \(F^\circ\in\mathcal B\Rightarrow F\in\mathcal B\) follows by taking the disjoint union with a finite edgeless system.
+
+For the converse, induct on a construction of \(F\) in \(\mathcal B\). For a generator \(F=J^+\), delete the isolated vertices of \(J\), leaving \(J_0\); then \((J^+)^\circ=J_0^+\in\mathcal B\). If \(F\) is edgeless, its reduction is the empty edgeless system. Disjoint unions cause no further difficulty, because reduction commutes with them.
+
+Suppose finally that \(F\) is a one-point amalgamation of \(F_0\) and
+\(F_1\), identifying \(x_i\in V(F_i)\). By induction,
+\(F_0^\circ,F_1^\circ\in\mathcal B\). If both selected vertices are
+nonisolated in their factors, then \(F^\circ\) is the one-point amalgamation
+of the two reductions at those vertices. If exactly one selected vertex is
+nonisolated, the isolated side disappears at the identified point and
+\(F^\circ\) is the disjoint union of the two reductions. The same description
+applies when both selected vertices are isolated, because the identified
+point is then deleted. Hence \(F^\circ\in\mathcal B\) in every case.
+\end{proof}
+
+We may therefore suppress isolated vertices in the substantive argument and
+restore them at the end.
+
+\begin{lemma}[Finite deletion]\label{lemma-1.2-finite-deletion}
+
+If \(\chi(H)>\aleph_0\) and \(S\subseteq V(H)\) is finite, then
+
+\[
+\chi(H-S)>\aleph_0.
+\]
+
+\end{lemma}
+\begin{proof}
+Otherwise a countable colouring of \(H-S\), together with finitely many fresh colours for \(S\), would colour \(H\) countably.
+\end{proof}
+
+\paragraph{Colouring and closure tools.}\label{colouring-and-closure-tools}
+
+\begin{lemma}[Two elementary colouring facts]\label{lemma-1.3-two-elementary-colouring-facts}
+
+We use the following two facts repeatedly.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  If \(E(H)=E_1\cup\cdots\cup E_r\) and every \((V(H),E_i)\) is countably chromatic, then \(H\) is countably chromatic.
+\item
+  If a graph \(G\) admits an orientation in which every vertex has outdegree at most \(d<\omega\), then \(\chi(G)\le 2d+1\).
+\end{enumerate}
+
+\end{lemma}
+\begin{proof}
+For the first assertion, take the product of the \(r\) countable colourings.
+
+For the second, every finite subgraph has at most \(d|V|\) edges and therefore a vertex of degree at most \(2d\). It is \((2d+1)\)-colourable by greedy deletion. The de Bruijn--Erdős compactness theorem \citep[Theorem~1]{debruijn1951} then gives a \((2d+1)\)-colouring of all of \(G\).
+\end{proof}
+
+We will use chains of sets closed under an operation that takes finitely
+many inputs and returns finitely many outputs. A chain is
+\emph{continuous} when its set at each limit stage is the union of the
+earlier sets.
+
+\begin{lemma}[Closure-chain lemma]\label{lemma-1.4-closure-chain-lemma}
+
+Let \(\kappa\) be an uncountable cardinal, let \(1\le r<\omega\), and let
+
+\[
+\Phi:[\kappa]^r\longrightarrow[\kappa]^{<\omega}
+\]
+
+have uniformly finite values. There is an increasing continuous chain
+
+\[
+\varnothing=M_0\subseteq M_1\subseteq\cdots
+\subseteq M_i\subseteq\cdots\qquad(i<\operatorname{cf}\kappa)
+\]
+
+such that
+
+\[
+\bigcup_{i<\operatorname{cf}\kappa}M_i=\kappa,
+\qquad |M_i|<\kappa,
+\]
+
+and every \(M_i\) is \(\Phi\)-closed:
+
+\[
+a\in[M_i]^r\quad\Longrightarrow\quad\Phi(a)\subseteq M_i.
+\]
+
+\end{lemma}
+\begin{proof}
+Choose sets \(A_i\subseteq\kappa\), each of cardinality below \(\kappa\), that together cover \(\kappa\). At a successor stage, close \(M_i\cup A_i\) under \(\Phi\) by iterating the operation \(\omega\) times. The operation \(\Phi\) uses only finitely many inputs and returns a finite set, so this process does not increase an infinite cardinal below \(\kappa\). At a limit stage, take the union. Such a union is still closed because every finite set of inputs occurs at an earlier stage. Because the stage is below \(\operatorname{cf}\kappa\), the union still has cardinality below \(\kappa\).
+\end{proof}
+
+The new vertices added at each stage form a layer. Write
+
+\[
+I_i=M_{i+1}\setminus M_i.
+\]
+
+Then \((I_i)_{i<\operatorname{cf}\kappa}\) partitions \(\kappa\), and \(M_i=\bigcup_{j<i}I_j\).
+
+\subsection{A bipartite subgraph lemma}\label{the-graph-lemma-needed-for-the-expansion-atom}
+
+The next lemma guarantees any prescribed finite complete bipartite graph.
+It follows from \citet[Corollary~5.6, p.~72]{erdoshajnal1966}.
+We give a closure-chain proof because we will use the same construction
+for triple systems.
+
+\begin{lemma}[Uncountable chromatic number forces complete bipartite graphs]\label{lemma-2.1-uncountable-chromatic-number-forces-complete-bipartite-graphs}
+
+For every positive integer \(n\), every graph of uncountable chromatic number contains \(K_{n,n}\).
+
+\end{lemma}
+\begin{proof}
+Suppose the conclusion fails. Choose a \(K_{n,n}\)-free graph \(G\) of uncountable chromatic number with the smallest possible vertex cardinality \(\kappa\).
+
+For \(A\in[\kappa]^n\), let
+
+\[
+N(A)=\{v\in\kappa:v\text{ is adjacent to every member of }A\}.
+\]
+
+Because \(G\) is \(K_{n,n}\)-free, \(|N(A)|<n\). Apply Lemma~\ref{lemma-1.4-closure-chain-lemma} to \(A\mapsto N(A)\), and let \(M_i,I_i\) be the resulting chain and layers.
+
+By minimality of \(\kappa\), every induced graph \(G[I_i]\) is countably chromatic. Let \(G^\times\) consist of the edges joining distinct layers, and orient each such edge from the later endpoint toward the earlier endpoint. If \(v\in I_i\) had \(n\) earlier neighbours, those neighbours would form an \(n\)-set \(A\subseteq M_i\), and closure would give
+
+\[
+v\in N(A)\subseteq M_i,
+\]
+
+contrary to \(v\in I_i\). Thus the orientation of \(G^\times\) has outdegree at most \(n-1\). By Lemma~\ref{lemma-1.3-two-elementary-colouring-facts}, \(G^\times\) is finitely colourable.
+
+Colour each \(G[I_i]\) with colours in \(\omega\), reusing the same palette on all layers, and combine this with a finite proper colouring of \(G^\times\). The resulting countable product colouring is proper on all of \(G\), a contradiction.
+\end{proof}
+
+\subsection{Bipartite expansions}\label{private-vertex-expansions-of-bipartite-graphs-are-obligatory}
+
+\paragraph{Rainbow bipartite submatrices.}\label{rainbow-bipartite-submatrices}
+
+\begin{lemma}[Rainbow bipartite submatrices]\label{lemma-3.1-rainbow-bipartite-submatrices}
+
+For all positive integers \(n,t\), there exists \(q=q(n,t)\) with the following property. Suppose the edges of \(K_{q,q}\) are coloured, with an arbitrary colour set, so that at every vertex each individual colour occurs on fewer than \(t\) incident edges. Then there are \(n\)-element subsets \(X'\) and \(Y'\) of the two vertex classes such that all \(n^2\) edges between \(X'\) and \(Y'\) have distinct colours.
+
+\end{lemma}
+\begin{proof}
+Choose independent uniformly random \(n\)-subsets \(X'\) and \(Y'\). For every unordered pair \(P\) of distinct same-coloured edges, let \(I_P\) be the indicator that both edges of \(P\) lie in the selected \(K_{n,n}\), and put
+\[
+ Z=\sum_P I_P.
+\]
+Thus \(Z=0\) exactly when all selected edges have distinct colours.
+
+Let \(m_\gamma\) be the number of edges of colour \(\gamma\). The local bound gives
+
+\[
+m_\gamma\le(t-1)q.
+\]
+
+At a fixed vertex and for a fixed colour \(\gamma\), fewer than \(t\)
+incident edges have colour \(\gamma\). In
+\(\binom{d_{v,\gamma}}2\le(d_{v,\gamma})(t-1)/2\), the subscripted degree
+counts these incident edges. Summing this bound over the \(2q\) vertices
+and all colours shows that the number of same-coloured pairs sharing a vertex is
+at most \((t-1)q^2\). The total number of same-coloured pairs is at most
+
+\[
+\sum_\gamma\binom{m_\gamma}{2}
+\le \frac12\bigl(\max_\gamma m_\gamma\bigr)\sum_\gamma m_\gamma
+\le \frac12(t-1)q^3.
+\]
+
+In the next two probabilities, a parenthesised integer with subscript two
+denotes its product with the preceding integer. If the two edges share a
+vertex in the left class, their exact selection probability is
+\[
+ \frac nq\frac{(n)_2}{(q)_2};
+\]
+the same formula holds when the shared vertex is on the right. If the two
+edges are disjoint, the exact probability is
+\[
+ \left(\frac{(n)_2}{(q)_2}\right)^2.
+\]
+For \(q\ge2n\), these are at most \(2n^3/q^3\) and \(4n^4/q^4\),
+respectively. By linearity of expectation,
+
+\[
+\mathbb{E}\!\left[Z\right]
+ \le\frac{2(t-1)n^3}{q}+\frac{2(t-1)n^4}{q}.
+\]
+
+This is below \(1\) when \(q\) is sufficiently large. The variable \(Z\) is
+integer-valued and nonnegative. If \(Z\ge1\) for every choice, we could not
+have \(\mathbb{E}\!\left[Z\right]<1\). Thus some choice has \(Z=0\), so every
+edge of the selected \(K_{n,n}\) has a different colour.
+\end{proof}
+
+\paragraph{The complete bipartite expansion atom.}\label{the-complete-bipartite-expansion-atom}
+\begin{proposition}[The complete bipartite expansion atom]\label{proposition-3.2-the-complete-bipartite-expansion-atom}
+
+For every positive integer \(n\), the triple system \(K_{n,n}^{+}\) is obligatory.
+
+\end{proposition}
+\begin{proof}
+Suppose not. Choose a \(K_{n,n}^{+}\)-free triple system
+
+\[
+H=(\kappa,E)
+\]
+
+with \(\chi(H)>\aleph_0\) and with \(\kappa\) minimal.
+
+For a pair \(xy\), its codegree counts the vertices that complete it to a
+hyperedge:
+
+\[
+d_H(xy)=|\{z:\{x,y,z\}\in E\}|.
+\]
+
+Set \(t=3n^2+1\) and define a graph \(R\) on \(\kappa\) by
+
+\[
+xy\in E(R)\quad\Longleftrightarrow\quad d_H(xy)\ge t.
+\]
+
+\medskip\noindent\refstepcounter{claim}\label{claim-legacy-3-2-1}\textit{Claim~\theclaim\ (the graph \(R\) is countably chromatic).}
+
+Otherwise Lemma~\ref{lemma-2.1-uncountable-chromatic-number-forces-complete-bipartite-graphs} gives a \(K_{n,n}\) in \(R\), with core vertex set \(C\), \(|C|=2n\). For each of its \(n^2\) graph edges \(xy\), choose a third vertex \(p_{xy}\) with
+
+\[
+\{x,y,p_{xy}\}\in E,
+\]
+
+outside \(C\) and different from all previously chosen private vertices.
+At each step, fewer than \(2n+n^2<t\) vertices are forbidden, while \(xy\)
+has at least \(t\) possible third vertices. We can therefore choose the
+\(p_{xy}\) to be distinct and outside \(C\). They give a copy of
+\(K_{n,n}^{+}\), a contradiction. \(\square\)
+
+Let
+
+\[
+E_1=\{e\in E:\text{some pair contained in }e\text{ is an edge of }R\},
+\qquad E_2=E\setminus E_1.
+\]
+
+A proper colouring of \(R\) is a proper colouring of \((\kappa,E_1)\), since every \(E_1\)-edge contains an \(R\)-edge. Hence \(\chi(\kappa,E_1)\le\aleph_0\), and therefore
+
+\begin{equation}
+\chi(\kappa,E_2)>\aleph_0. \label{eq-legacy-3-1}
+\end{equation}
+
+For a pair \(xy\), define
+
+\[
+\Phi(xy)=
+\begin{cases}
+\{z:\{x,y,z\}\in E\},&d_H(xy)<t,\\
+\varnothing,&d_H(xy)\ge t.
+\end{cases}
+\]
+
+Apply Lemma~\ref{lemma-1.4-closure-chain-lemma} to \(\Phi\), obtaining \(M_i,I_i\).
+
+Every \(e\in E_2\) has at least two vertices in its highest layer. Indeed, suppose the highest layer met \(e\) only in \(z\in I_i\). Then the other pair \(xy=e\setminus\{z\}\) lies in \(M_i\). Since \(e\in E_2\), \(xy\notin R\), so \(d_H(xy)<t\). Closure gives \(z\in\Phi(xy)\subseteq M_i\), a contradiction.
+
+Thus every \(E_2\)-edge is either contained in one layer, or has exactly two vertices in its highest layer \(I_i\) and its third vertex in \(M_i\). Let \(E_i^*\) be the \(E_2\)-edges contained in \(I_i\). Since \(|I_i|<\kappa\) and \(H\) is \(K_{n,n}^{+}\)-free, minimality of \(\kappa\) gives \(\chi(I_i,E_i^*)\le\aleph_0\). Consequently
+
+\[
+E^*=\bigcup_iE_i^*
+\]
+
+is countably chromatic. By \eqref{eq-legacy-3-1}, the remaining crossing-edge system
+
+\[
+E^{**}=E_2\setminus E^*
+\]
+
+has uncountable chromatic number.
+
+For each \(i\), define a graph \(G_i\) on \(I_i\) by declaring \(xy\in E(G_i)\) when there is a \(\beta\in M_i\) such that \(\{x,y,\beta\}\in E^{**}\). If every \(G_i\) were countably chromatic, colour each \(I_i\) properly in \(G_i\), using the same countable palette on every layer. Every edge of \(E^{**}\) would then have differently coloured top-layer vertices, giving a countable colouring of \((\kappa,E^{**})\), a contradiction. Hence some \(G_i\) is uncountably chromatic.
+
+Choose \(q=q(n,t)\) from Lemma~\ref{lemma-3.1-rainbow-bipartite-submatrices}. Lemma~\ref{lemma-2.1-uncountable-chromatic-number-forces-complete-bipartite-graphs} gives a \(K_{q,q}\) in \(G_i\), with sides \(X,Y\). For every \(xy\in X\times Y\), choose
+
+\[
+\beta_{xy}\in M_i
+\]
+
+such that \(\{x,y,\beta_{xy}\}\in E^{**}\), and regard \(\beta_{xy}\) as the colour of the edge \(xy\).
+
+This edge-colouring is locally \((t-1)\)-bounded: at any fixed vertex, a
+colour appears on at most that many incident edges. Indeed, if fixed
+\(x\) and \(\beta\) admitted \(t\) different vertices \(y\) with
+\(\beta_{xy}=\beta\), then \(\{x,\beta\}\) would have codegree at least
+\(t\). It would be an edge of \(R\), placing the triples
+\(\{x,y,\beta\}\) in \(E_1\), contrary to
+\(E^{**}\subseteq E_2\). The same argument applies at vertices of \(Y\).
+
+Lemma~\ref{lemma-3.1-rainbow-bipartite-submatrices} gives \(n\)-sets \(X'\subseteq X\), \(Y'\subseteq Y\) for which the \(\beta_{xy}\), \(x\in X'\), \(y\in Y'\), are all distinct. They lie in \(M_i\), whereas \(X'\cup Y'\subseteq I_i\), so none is a core vertex. The triples
+
+\[
+\{x,y,\beta_{xy}\},
+\qquad x\in X',\ y\in Y',
+\]
+
+form \(K_{n,n}^{+}\), the final contradiction.
+\end{proof}
+
+\begin{corollary}[Every finite bipartite expansion is obligatory]\label{corollary-3.3-every-finite-bipartite-expansion-is-obligatory}
+
+If \(J\) is any finite bipartite graph, then \(J^+\) is obligatory.
+
+\end{corollary}
+\begin{proof}
+Embed the two vertex classes of \(J\) in those of a sufficiently large
+\(K_{n,n}\). This embeds \(J^+\) as a subhypergraph of \(K_{n,n}^+\).
+A copy of the larger system contains a copy of the smaller one, so
+obligatoriness passes to subhypergraphs under non-induced containment.
+The result now follows from
+Proposition~\ref{proposition-3.2-the-complete-bipartite-expansion-atom}.
+\end{proof}
+
+Corollary~\ref{corollary-3.3-every-finite-bipartite-expansion-is-obligatory} also follows from \citet[Theorem~1.2]{reiher2024}.  The
+argument above gives a direct proof in the notation used here.
+
+\subsection{Closure properties}\label{closure-of-obligatoriness-under-the-operations-defining-mathcal-b}
+
+Obligatoriness is preserved by disjoint unions and one-point
+amalgamations; see \citet[pp.~233--238]{komjath2001} and the summary in
+\citet[p.~1]{reiher2024}. We include the proofs. For a one-point
+amalgamation, we will find several copies meeting at a chosen root and
+select one that avoids the other factor away from that root.
+
+\paragraph{Disjoint-union closure.}\label{disjoint-union-closure}
+
+\begin{lemma}[Disjoint-union closure]\label{lemma-4.1-disjoint-union-closure}
+
+The class of finite obligatory triple systems is closed under finite disjoint unions.
+
+\end{lemma}
+\begin{proof}
+Let \(F_1,F_2\) be obligatory and let \(H\) be uncountably chromatic. First find a copy of \(F_1\). Delete its finite vertex set. By Lemma~\ref{lemma-1.2-finite-deletion} the remaining triple system is still uncountably chromatic, so it contains \(F_2\). The two copies are disjoint. Iteration proves the finite case.
+\end{proof}
+
+\paragraph{Rooted abundance and one-point amalgamation.}\label{rooted-abundance-and-one-point-amalgamation}
+
+\begin{definition}[Rooted abundance]\label{definition-4.2-rooted-abundance}
+
+Let \((F,r)\) be a finite rooted triple system with \(|V(F)|>1\). For a triple system \(H\) and \(m\ge1\), let \(R_m(F,r;H)\) be the set of vertices \(v\) for which there are \(m\) rooted copies of \(F\), all sending \(r\) to \(v\), whose off-root vertex sets are pairwise disjoint.
+
+\end{definition}
+\begin{lemma}[Rooted-abundance lemma]\label{lemma-4.3-rooted-abundance-lemma}
+
+If \((F,r)\) is finite, \(|V(F)|>1\), and \(F\) is obligatory, and if
+\(\chi(H)>\aleph_0\), then
+
+\[
+\chi\bigl(H[R_m(F,r;H)]\bigr)>\aleph_0.
+\]
+
+\end{lemma}
+\begin{proof}
+Put
+
+\[
+B=V(H)\setminus R_m(F,r;H).
+\]
+
+For each \(v\in B\), consider the off-root vertex sets of all copies of
+\(F\) rooted at \(v\). Since \(v\notin R_m(F,r;H)\), at most \(m-1\) of
+these sets can be pairwise disjoint. Choose a maximal disjoint subfamily.
+It has at most \(m-1\) members; let \(S_v\) be their union. Then
+
+\[
+|S_v|\le(m-1)(|V(F)|-1)=:D.
+\]
+
+The set \(S_v\) meets the off-root part of every copy rooted at \(v\).
+Otherwise we could add that off-root set to the chosen disjoint subfamily,
+contradicting maximality.
+
+Form a graph \(D_B\) on \(B\) by joining each \(v\) to the vertices of
+\(S_v\cap B\). Orient each edge away from a vertex whose chosen set
+generated it, choosing one endpoint if both did. Every vertex then has
+outdegree at most \(D\). Lemma~\ref{lemma-1.3-two-elementary-colouring-facts}
+therefore gives a finite proper colouring of \(D_B\).
+
+Let \(A\) be one colour class. Then
+
+\[
+S_v\cap A=\varnothing\qquad(v\in A).
+\]
+
+Consequently \(H[A]\) contains no copy of \(F\). Indeed, if \(\varphi\) were such a copy and \(v=\varphi(r)\), its off-root part would have to meet \(S_v\). All those off-root vertices lie in \(A\), contradicting \(S_v\cap A=\varnothing\). Since \(F\) is obligatory, every \(F\)-free triple system is countably chromatic. Thus each of the finitely many colour classes of \(D_B\) induces a countably chromatic subsystem. Tagging a vertex by its finite \(D_B\)-colour and its countable colour inside that class gives a countable proper colouring of \(H[B]\).
+
+If \(H[R_m(F,r;H)]\) were countably chromatic as well, tagging the two sides would give a countable colouring of \(H\). This contradicts \(\chi(H)>\aleph_0\).
+\end{proof}
+
+\begin{proposition}[One-point amalgamation closure]\label{proposition-4.4-one-point-amalgamation-closure}
+
+The class of finite obligatory triple systems is closed under one-point amalgamations.
+
+\end{proposition}
+\begin{proof}
+Let \(F_1,F_2\) be obligatory, with selected vertices \(r_1,r_2\), and let \(F\) be their one-point amalgamation. If one factor consists only of its selected vertex, the assertion is immediate. Otherwise set
+
+\[
+m=|V(F_2)|.
+\]
+
+By Lemma~\ref{lemma-4.3-rooted-abundance-lemma}, the set
+
+\[
+R=R_m(F_1,r_1;H)
+\]
+
+induces an uncountably chromatic subsystem of every uncountably chromatic \(H\). Hence \(H[R]\) contains a copy of \(F_2\); write \(\varphi\) for its embedding and let \(v=\varphi(r_2)\).
+
+At \(v\) there are \(m\) rooted copies of \(F_1\) with pairwise disjoint off-root sets. The set \(\varphi(V(F_2)\setminus\{r_2\})\) has \(m-1\) vertices, so it meets at most \(m-1\) of those off-root sets. One rooted \(F_1\)-copy therefore avoids the \(F_2\)-copy outside \(v\). Their union is the required one-point amalgamation.
+\end{proof}
+
+Corollary~\ref{corollary-3.3-every-finite-bipartite-expansion-is-obligatory}, Lemma~\ref{lemma-4.1-disjoint-union-closure}, Proposition~\ref{proposition-4.4-one-point-amalgamation-closure}, and the trivial edgeless case prove
+
+\begin{equation}
+(2)\Longrightarrow(1). \label{eq-legacy-4-1}
+\end{equation}
+
+\subsection{The sequence lift}\label{the-sequence-lift-used-in-the-avoidance-constructions}
+
+We next construct an uncountably chromatic host from a graph. Each new
+triple has two vertices at one sequence node and a third vertex, its apex,
+at a later node. The construction uses sequences of length below
+$\omega_1$. We will group its hyperedges by their first node and record
+how those groups overlap; this description matches the formalisation.
+\citet[Sections~3--4 and Theorem~4.6]{li2026} gives an alternative one-apex
+and bridge-trace formulation.
+
+\paragraph{The one-apex construction.}\label{the-one-apex-construction}
+
+Let \(G=(X,A)\) be a graph. Regard its edge set \(A=E(G)\) as an alphabet,
+so that each word records a sequence of graph edges. Let
+
+\[
+T=A^{<\omega_1}
+\]
+
+be the tree of all sequences of graph edges of countable ordinal length. For \(s\in T\) and \(x\in X\), write \(x_s=(s,x)\).
+
+\begin{definition}[The one-apex lift]\label{definition-6.1-the-one-apex-lift}
+
+Define the triple system \(\mathcal L(G)\) by
+
+\[
+V(\mathcal L(G))=T\times X.
+\]
+
+For \(s\in T\), an edge \(a=\{x,y\}\in A\), a sequence \(t\in T\) extending \(s^\frown a\), and \(z\in X\), put
+
+\begin{equation}
+\{x_s,y_s,z_t\}\in E(\mathcal L(G)). \label{eq-legacy-6-1}
+\end{equation}
+
+The two vertices \(x_s,y_s\) form the base pair and \(z_t\) is the apex. Since \(t\) properly extends \(s\), these are three distinct vertices. In the resulting triple, the sequence node occurring twice uniquely identifies \(s\); its two graph labels identify the edge \(a=\{x,y\}\), and the remaining vertex identifies \(t,z\). Thus each hyperedge arises from unique data, up to interchanging \(x\) and \(y\), and the system is simple and \(3\)-uniform.
+
+\end{definition}
+
+\paragraph{Chromatic and finite-trace properties.}\label{chromatic-and-finite-trace-properties}
+
+\begin{lemma}[Chromatic lower bound]\label{lemma-6.2-chromatic-lower-bound}
+
+If \(\chi(G)>\aleph_0\), then
+
+\[
+\chi(\mathcal L(G))>\aleph_0.
+\]
+
+\end{lemma}
+\begin{proof}
+Suppose, for a contradiction, that \(c:T\times X\to\omega\) is a proper
+colouring of the lift. At each \(s\in T\), the map \(x\mapsto c(x_s)\)
+is a countable colouring of \(G\). Hence there is an edge
+
+\[
+a_s=\{x_s^0,x_s^1\}\in E(G)
+\]
+
+whose two vertices at node \(s\) have a common colour \(k_s\).
+
+Construct \(s_\alpha\in A^\alpha\) for \(\alpha<\omega_1\) by
+
+\[
+s_0=\varnothing,
+\qquad s_{\alpha+1}=s_\alpha^\frown a_{s_\alpha},
+\]
+
+and at limit ordinals take unions.
+
+If \(\alpha<\beta\), then \(s_\beta\) extends \(s_\alpha^\frown a_{s_\alpha}\). If \(k_{s_\alpha}=k_{s_\beta}\), take either endpoint \(z\) of the monochromatic edge at \(s_\beta\). By \eqref{eq-legacy-6-1},
+
+\[
+\{(s_\alpha,x_{s_\alpha}^0),
+  (s_\alpha,x_{s_\alpha}^1),
+  (s_\beta,z)\}
+\]
+
+is a monochromatic hyperedge. Therefore the colours \(k_{s_\alpha}\), \(\alpha<\omega_1\), are pairwise distinct, impossible in \(\omega\).
+\end{proof}
+
+We now describe the finite linear subhypergraphs of the lift. The proof
+groups hyperedges with the same base node, identifies each group as a
+graph expansion, and then controls the overlaps between groups.
+Li gives a parallel bridge-trace formulation \citep[Theorem~4.6]{li2026}.
+
+\begin{theorem}[Finite linear trace decomposition]\label{theorem-6.3-exact-finite-linear-trace-theorem}
+
+Every finite, not necessarily induced, linear subhypergraph \(K\) of
+\(\mathcal L(G)\) is obtainable, by finite disjoint unions and one-point
+amalgamations, from systems \(J^+\) where \(J\) is a finite subgraph of
+\(G\).
+
+\end{theorem}
+\begin{proof}
+We first name the pieces used in the proof. A \emph{base node} is a sequence
+\(s\) at which a lift hyperedge begins. The two vertices with coordinate
+\(s\) are its \emph{core vertices}; the third vertex, with coordinate
+properly extending \(s\), is its \emph{apex}. The \emph{base fibre}
+\(K_s\) consists of the hyperedges of \(K\) based at \(s\), together with
+their incident vertices. A node is \emph{active} if its fibre is nonempty.
+We will show that every fibre is a graph expansion and that distinct fibres
+can be joined along single points without forming an overlap cycle.
+
+First set aside every isolated vertex of \(K\). Each is a one-vertex edgeless
+factor, hence isomorphic to \(J^+\) for a one-vertex edgeless subgraph \(J\)
+of \(G\), and may be restored by disjoint union at the end. We may therefore
+assume that every vertex of \(K\) lies in a hyperedge.
+
+Every hyperedge of \(\mathcal L(G)\) has a unique base node: exactly two
+vertices have sequence coordinate \(s\), while the apex has a strictly
+longer coordinate. Grouping the hyperedges of \(K\) by their base node
+gives the fibres \(K_s\) just defined.
+
+\medskip
+\noindent\refstepcounter{claim}\label{claim-legacy-6-3-1}\textit{Claim~\theclaim\ (each base fibre is one expansion piece).}
+For every active base node \(s\), there is a finite subgraph \(J_s\) of
+\(G\) such that \(K_s\cong J_s^+\).
+
+\smallskip
+\begin{proof}[Proof of Claim~\ref{claim-legacy-6-3-1}]
+
+For a fixed graph edge \(a=\{x,y\}\in E(G)\), at most one hyperedge of \(K_s\) can have base pair \(\{x_s,y_s\}\), since two such hyperedges would share two vertices and violate linearity. Let \(J_s\) be the finite subgraph of \(G\) whose edges are precisely the graph edges used by hyperedges of \(K_s\), with vertex set consisting of their endpoints.
+
+Define a map \(J_s^+\to K_s\) by sending each graph vertex \(x\in V(J_s)\)
+to the core vertex \(x_s\), and by sending the private vertex of
+\(a=\{x,y\}\) to the apex of the unique hyperedge of \(K_s\) with base pair
+\(\{x_s,y_s\}\). Distinct graph edges have distinct apices: if \(z_t\)
+were the apex for \(a\) and \(a'\), the coordinate of \(t\) immediately
+after \(s\) would have to equal both \(a\) and \(a'\). No apex is a core
+vertex, because an apex has sequence coordinate strictly extending \(s\),
+whereas every core vertex has coordinate \(s\). The map is therefore
+injective, and by construction it is bijective on hyperedges and preserves
+each incidence. Hence \(K_s\cong J_s^+\).
+\end{proof}
+
+\medskip
+\noindent\refstepcounter{claim}\label{claim-legacy-6-3-2}\textit{Claim~\theclaim\ (two fibres have at most one common point).}
+For distinct active base nodes \(s\) and \(u\),
+\[
+|V(K_s)\cap V(K_u)|\le 1.
+\]
+
+\smallskip
+\begin{proof}[Proof of Claim~\ref{claim-legacy-6-3-2}]
+If a point \(z_t\) lies in both \(K_s\) and \(K_u\), then both \(s\) and
+\(u\) are prefixes of \(t\), so they are comparable. Suppose
+\(s\subsetneq u\). A common point cannot be a core point of \(K_s\); it is
+an apex of \(K_s\). The graph edge used by its hyperedge in \(K_s\) is the
+coordinate of \(u\) immediately following \(s\). Hence all points in
+\(K_s\cap K_u\) would be apices of the same base edge of \(K_s\). There is
+at most one such apex. Therefore
+
+\begin{equation}
+|V(K_s)\cap V(K_u)|\le1. \label{eq-legacy-6-2}
+\end{equation}
+\end{proof}
+
+Let \(Q\) be the bipartite incidence graph of the base fibres. Its left
+class is the set of active base nodes. Its right class consists of points
+that lie in at least two fibres. Join a base node \(s\) to a point \(p\)
+exactly when \(p\in V(K_s)\).
+
+\medskip
+\noindent\refstepcounter{claim}\label{claim-legacy-6-3-3}\textit{Claim~\theclaim\ (the overlap graph is a forest).}
+The graph \(Q\) is acyclic.
+
+\smallskip
+\begin{proof}[Proof of Claim~\ref{claim-legacy-6-3-3}]
+Suppose that \(Q\) has a cycle, and choose on it a base node \(s\) of
+minimum sequence length. Its two neighbouring base nodes on the cycle are
+proper descendants of \(s\). The two intervening shared points are distinct,
+so they are distinct apices in \(K_s\), arising from two distinct graph edges
+\(a\ne a'\). Thus the two neighbouring base nodes lie in different immediate
+branches below \(s\), one beginning with \(a\) and the other with \(a'\).
+
+Starting from one neighbour of \(s\), every base node on the remaining
+part of the cycle lies in the same immediate branch below \(s\). Indeed,
+consecutive base nodes share a point and are therefore comparable. For two
+comparable proper descendants of \(s\), the first sequence coordinate after
+\(s\) is the same, so a length-two step through a shared point cannot move
+from one immediate branch to another. Induction along the remaining path
+therefore keeps every base node in the first branch, contradicting that its
+final node lies in the other branch. Hence \(Q\) is acyclic.
+\end{proof}
+
+Root each component of \(Q\) at a base node, and order its base nodes by
+nondecreasing even distance from the root. For a nonroot base node \(s\), let
+\(p_s\) be the point-node adjacent to \(s\) on the path to the root.
+
+\begin{claim}[Base-fibre running intersection]\label{claim-legacy-6-3-4}
+
+Every earlier factor that meets \(K_s\) meets it at \(p_s\).
+
+\end{claim}
+\begin{proof}[Proof of Claim~\ref{claim-legacy-6-3-4}]
+Suppose \(K_u\) is earlier and contains a point
+\(p\in K_s\). Then \(Q\) contains the length-two path \(s-p-u\). Let the
+distance of \(s\) from the root be \(2d\). The point-node \(p\) has distance
+either \(2d-1\) or \(2d+1\). In the second case \(u\) has distance \(2d+2\),
+so it cannot be earlier. Thus \(p\) has distance \(2d-1\), and the uniqueness
+of the path to the root in the tree \(Q\) gives \(p=p_s\). This also covers
+an earlier sibling \(u\), which shares the same parent point \(p_s\).
+\end{proof}
+
+\medskip
+\noindent\refstepcounter{claim}\label{claim-legacy-6-3-5}\textit{Claim~\theclaim\ (the ordered fibres assemble to \(K\)).}
+Let \(U_s\) be the union of the factors preceding \(K_s\). Equation \eqref{eq-legacy-6-2}
+and Claim~\ref{claim-legacy-6-3-4} give
+\[
+V(K_s)\cap U_s\subseteq\{p_s\}.
+\]
+Starting with the root factor, add the remaining factors in this order by
+disjoint unions or one-point amalgamations as appropriate. At each step the
+natural maps into \(K\) identify exactly the displayed common point and
+nothing else, so they assemble to an isomorphism onto the union of the
+factors already added. Different components of \(Q\), and the isolated
+factors removed at the start, are combined by disjoint union. This is the
+running-intersection step: Claim~\ref{claim-legacy-6-3-1} supplies the expansion pieces, while
+Claims~\ref{claim-legacy-6-3-2}--\ref{claim-legacy-6-3-4} certify that each new piece is attached along at most one
+previous point.
+\end{proof}
+
+\begin{corollary}[Restrictions on finite linear traces]\label{corollary-6.4-restrictions-on-finite-linear-traces}
+
+Every finite linear \(K\subseteq\mathcal L(G)\) satisfies:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  every hyperedge-node of \(I(K)\) is incident with a bridge;
+\item
+  every Berge cycle of \(K\) is contained in a single factor \(J_s^+\);
+\item
+  a Berge cycle of length \(\ell\) in \(K\) yields an ordinary cycle of length \(\ell\) in \(G\).
+\end{enumerate}
+
+\end{corollary}
+\begin{proof}
+In every \(J_s^+\), each incidence with a private vertex is a bridge,
+and these incidences remain bridges after one-point amalgamation. A simple
+cycle in the Levi graph cannot pass through a one-point cut and return
+without repeating that point. Thus every Berge cycle stays in one factor.
+The Berge cycles in \(J_s^+\) are exactly the ordinary graph cycles in
+\(J_s\).
+\end{proof}
+
+\subsection{A classical high-odd-girth input}\label{uncountably-chromatic-graphs-of-large-odd-girth}
+
+The following classical graph theorem supplies the odd-cycle obstruction.
+We apply it directly, rather than replace it by a shift-graph construction.
+
+\begin{theorem}[Erdős--Hajnal]\label{theorem-7.1-high-odd-girth}
+For every positive integer $m$ there is a graph $G$ such that
+\[
+\chi(G)>\aleph_0
+\]
+and $G$ contains no odd cycle of length at most $m$.
+\end{theorem}
+
+\begin{proof}[Source]
+Theorem~7.4 of \citet[p.~76]{erdoshajnal1966}, as quoted in
+\citet[Theorem~C, p.~428]{egh1975}, gives for every positive integer $i$ an
+uncountably chromatic graph containing no cycle $C_{2j+1}$ for $0<j<i$.
+Choose $i$ so that $2i-1\ge m$.
+\end{proof}
+
+\subsection{Avoidance hosts}\label{the-avoidance-hosts}
+
+The intrinsic criterion can fail in three ways: nonlinearity, a missing
+bridge, or an odd Berge cycle.  \citet[Sections~2--4]{li2026} organises the
+negative direction in a parallel way.  We prove the first two avoidance
+constructions in our notation and apply the Erdős--Hajnal theorem from
+Appendix~\ref{uncountably-chromatic-graphs-of-large-odd-girth} to the third.
+
+We prove
+
+\[
+\neg(3)\Longrightarrow\neg(1).
+\]
+
+\paragraph{Nonlinearity obstruction.}\label{nonlinearity-obstruction}
+
+\begin{proposition}[Avoidance of every nonlinear finite triple system]\label{proposition-8.1-avoidance-of-every-nonlinear-finite-triple-system}
+
+There is an uncountably chromatic linear triple system. Consequently, every finite nonlinear triple system is non-obligatory.
+
+\end{proposition}
+\begin{proof}
+We use the Erd\H{o}s--Rado relation
+\citep[Theorem~4(i), formula~(95), p.~471]{erdosrado1956}
+
+\begin{equation}
+(2^{\aleph_0})^+\longrightarrow(\aleph_1)^2_{\aleph_0}. \label{eq-legacy-8-1}
+\end{equation}
+
+Let \(\kappa=(2^{\aleph_0})^+\). Define a triple system \(T_\kappa\) whose vertices are the pairs in \([\kappa]^2\), and whose hyperedges are
+
+\[
+\bigl\{
+\{\alpha,\beta\},
+\{\alpha,\gamma\},
+\{\beta,\gamma\}
+\bigr\},
+\qquad \alpha<\beta<\gamma<\kappa.
+\]
+
+This triple system is linear. Two graph edges belonging to a triangle
+determine its three vertices and its third edge, so distinct triangles of a
+complete graph cannot share two edges.
+
+It is uncountably chromatic. A countable vertex-colouring of \(T_\kappa\) is a countable edge-colouring of \(K_\kappa\). By \eqref{eq-legacy-8-1} there is a monochromatic subset of cardinality \(\aleph_1\), and in particular a monochromatic graph triangle. This is a monochromatic hyperedge of \(T_\kappa\).
+
+If a finite triple system \(F\) is nonlinear, it has two distinct edges sharing at least two vertices. No injective embedding of those edges can exist in the linear host \(T_\kappa\). Thus \(T_\kappa\) is \(F\)-free.
+\end{proof}
+
+\paragraph{Missing-bridge obstruction.}\label{missing-bridge-obstruction}
+
+\begin{proposition}[Avoidance when the bridge condition fails]\label{proposition-8.2-avoidance-when-the-bridge-condition-fails}
+
+Let \(F\) be finite and linear, and suppose some hyperedge-node of \(I(F^\circ)\) is incident with no bridge. Then \(F\) is non-obligatory.
+
+\end{proposition}
+\begin{proof}
+Use the sequence lift of the complete graph $K_{\omega_1}$.
+Li gives an alternative missing-bridge obstruction \citep[Section~4]{li2026}.
+By Lemma~\ref{lemma-1.1-isolated-vertex-reduction} it suffices to avoid \(F^\circ\),
+so assume that \(F\) has no isolated vertices.
+Take \(G=K_{\omega_1}\). Then \(\chi(G)>\aleph_0\), and Lemma~\ref{lemma-6.2-chromatic-lower-bound} gives
+
+\[
+\chi(\mathcal L(G))>\aleph_0.
+\]
+
+If \(F\) appeared in \(\mathcal L(G)\), retain exactly the host hyperedges corresponding to the edges of \(F\). Because the embedding is injective and \(F\) is linear, these selected host hyperedges form a finite linear subhypergraph isomorphic to \(F\). Corollary~\ref{corollary-6.4-restrictions-on-finite-linear-traces} says that every hyperedge-node of such a trace is incident with a bridge, contradicting the chosen hyperedge of \(F\). Therefore \(\mathcal L(K_{\omega_1})\) is an uncountably chromatic \(F\)-free host.
+\end{proof}
+
+\paragraph{Odd-cycle obstruction.}\label{odd-cycle-obstruction}
+
+\begin{proposition}[Avoidance of an odd Berge cycle]\label{proposition-8.3-avoidance-of-an-odd-berge-cycle}
+
+Let \(F\) be finite and linear, and suppose \(F^\circ\) has an odd Berge cycle. Then \(F\) is non-obligatory.
+
+\end{proposition}
+\begin{proof}
+Suppress isolated vertices and put $m=|E(F)|$.  By Theorem~\ref{theorem-7.1-high-odd-girth} choose a graph
+$G$ with $\chi(G)>\aleph_0$ and no odd cycle of length at most $m$.  Lemma~\ref{lemma-6.2-chromatic-lower-bound}
+gives $\chi(\mathcal L(G))>\aleph_0$.
+
+Suppose that $F$ embeds in $\mathcal L(G)$ and retain exactly the host
+hyperedges corresponding to the edges of $F$.  The selected trace is finite
+and linear.  Corollary~\ref{corollary-6.4-restrictions-on-finite-linear-traces} localises every Berge cycle in one expansion fibre
+and sends a Berge cycle of length $\ell$ to an ordinary cycle of the same
+length in $G$.  The given odd Berge cycle has $\ell\le m$, contradicting the
+choice of $G$.  Thus $\mathcal L(G)$ is an uncountably chromatic $F$-free
+host.
+\end{proof}
+
+The three propositions cover every failure of the intrinsic conditions and
+therefore prove
+
+\begin{equation}
+\neg(3)\Longrightarrow\neg(1). \label{eq-legacy-8-2}
+\end{equation}
+
+\subsection{Proof of the classification}\label{conclusion}
+
+The expansion and closure arguments establish \((2)\Longrightarrow(1)\),
+Section~\ref{equivalence-of-the-constructive-and-intrinsic-descriptions}
+establishes \((2)\Longleftrightarrow(3)\), and the avoidance hosts prove the contrapositive
+\(\neg(3)\Longrightarrow\neg(1)\).  Together these implications prove all
+equivalences in Theorem~A.  In particular,
+
+\begingroup\small
+\[
+\begin{gathered}
+F\text{ is obligatory}
+\iff
+F\in\mathcal B,\\[1mm]
+F\in\mathcal B
+\iff
+\begin{array}{l}
+F^\circ\text{ is linear},\\[1mm]
+\text{every hyperedge-node of }I(F^\circ)
+\text{ is incident with a bridge},\\[1mm]
+\text{every Berge cycle of }F^\circ\text{ has even length}.
+\end{array}
+\end{gathered}
+\]
+\endgroup
+
+All embeddings are non-induced, so additional host hyperedges on the image
+vertices are irrelevant.  The proof uses only ZFC, graph-colouring
+compactness \citep{debruijn1951}, the classical Erd\H{o}s--Hajnal high-odd-girth theorem \citep{erdoshajnal1966}, and the
+standard Erd\H{o}s--Rado relation \eqref{eq-legacy-8-1} \citep{erdosrado1956}.  It assumes neither CH nor GCH and
+uses no forcing axiom or large-cardinal hypothesis.
+
+
+\section{Lean interfaces and reproducibility}\label{appendix-formalization}
+
+The public source is in the
+\proofhref{https://github.com/SamPetkov/Erdos593}{\texttt{Erdos593} repository},
+which includes the self-contained \texttt{Erdos593SelfContained.lean} file.
+The selected checkpoint uses Lean~4.32.0 and pinned Mathlib. The preserved
+validation record reports successful compilation of 250 internal modules
+and checks of 401 declarations in the axiom audit. Their reported
+dependencies are subsets of \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The standalone file was regenerated and checked in a
+separate replay. Later source comparisons and the repository's read-only
+snapshot checker identify the precise files covered by those records.
+Checking their hashes does not compile the proofs again.
+
+The list below omits the namespace prefix
+\nolinkurl{Erdos593.TripleSystem}.
+\begin{itemize}
+\item Theorem~A: \nolinkurl{isObligatory_iff_isolatedReduction_intrinsic}
+and \nolinkurl{isObligatory_iff_constructible_isolatedReduction}.
+The target system is finite.  Host systems retain the documented
+ambient-universe quantification of the formalization.
+\item The canonical atom normal form:
+\nolinkurl{CanonicalAtom.canonicalAtom_reconstruction},
+\nolinkurl{exists_canonicityTransport} and the associated statements on
+generation by atoms and on minimal generators. Reconstruction requires the
+intrinsic conditions and no isolated points. The canonicity result describes
+how the original edge sets correspond under an incidence isomorphism.
+\item The finite spectra:
+\nolinkurl{obligatory_spectrum_necessity},
+\nolinkurl{exists_obligatory_spectrum},
+\nolinkurl{exists_obligatory_fixed_order_iff},
+\nolinkurl{exists_obligatory_cycleRank_iff} and
+\nolinkurl{CanonicalAtom.exists_connected_atom_count_iff},
+together with the accepted maximum-atom-count interfaces.
+The zero-rank and rank-one cases retain their separate conditions.
+\item The supported product:
+\nolinkurl{CanonicalAtom.obligatory_supported_decomposition_product},
+its standard-product and lattice-bound interfaces, and
+\nolinkurl{supportedDecomposition_iff_manuscript}.
+Each product factor uses the actual set of canonical atoms incident with
+one shared point.
+\item Theorem~\ref{theorem-piece-accounting}:
+\nolinkurl{supportedPieceDeficit_eq_sum} and
+\nolinkurl{supportedPieces_add_deficit}, backed by the original-edge
+piece-accounting identities.
+\item Theorem~\ref{theorem-supported-covers}:
+\nolinkurl{supportedPartitions_covBy_iff_exists_unique},
+\nolinkurl{supportedPartitions_block_card_of_covBy},
+\nolinkurl{supportedPartitions_covBy_iff_block_card} and
+\nolinkurl{supportedPartitions_covBy_iff_piece_deficit}.
+These results describe covers among supported decompositions. Their
+converses still require strict comparability; they do not assert a cover
+relation in the full ambient partition lattice.
+\end{itemize}
+
+The Lean proof follows a different route from
+Appendix~\ref{appendix-classification}: its negative direction uses a
+shift-graph host rather than the displayed high-odd-girth input, and its
+closure proof uses a layering that also handles singular cardinals. Both
+routes prove the same classification statements. The original
+classification and the finite structural extensions are separate from
+Li's Lean development \citep{li2026}; no shared code or common private
+development history is asserted.
+
+The repository preserves the exact theorem types, source manifests,
+compiler logs and axiom reports. A table accompanying this author-review
+source matches the manuscript statements to their Lean declarations.
+Kernel acceptance alone does not establish novelty or show that a formal
+statement matches its prose formulation. No additional run of an external
+kernel checker is claimed \citep{carneiro2025}.
+
+\section*{Acknowledgments}
+The author thanks Tom de Groot for advice on improving the exposition.
+The author received no funding for this work and declares no competing interests.
+
+\section*{AI assistance}
+OpenAI's GPT-5.6 Pro, GPT-6 Pro and Codex, and Aristotle
+\citep{achim-et-al-2025}, were used in proof development, checking,
+editorial revision and the Lean formalization.  The author takes
+responsibility for the arguments, attribution, citations and final text.
+
+\par\medskip\noindent\textbf{Supplementary material.}\enspace
+The \proofhref{https://github.com/SamPetkov/Erdos593-formalization}{companion repository on GitHub} contains the supporting material and a guide to its scope.
+The \href{https://hexagonmath.org/2611.00563v1}{original version on Hexagon} remains available.
+\par\medskip
+\begin{thebibliography}{99}
+\interlinepenalty=10000
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Erd{\H{o}}s(1995)]{erdos1995}
+Paul Erd{\H{o}}s.
+\newblock On some problems in combinatorial set theory.
+\newblock \emph{Publikacije Instituta Matemati\v{c}kog (Beograd) (N.S.)},
+  57(71):\penalty0 61--65, 1995.
+
+\bibitem[Bloom(2026)]{bloom593}
+Thomas~F. Bloom.
+\newblock Erd{\H{o}}s problem 593.
+\newblock \url{https://www.erdosproblems.com/593}, 2026.
+\newblock Accessed 11 July 2026.
+
+\bibitem[Li(2026)]{li2026}
+Eric Li.
+\newblock A resolution of {Erd{\H{o}}s Problems 593 and 1177}: Obligatory
+  triple systems and exact spectra.
+\newblock arXiv:2606.24882, submitted 23 June 2026.
+\newblock \doi{10.48550/arXiv.2606.24882}.
+\newblock URL \url{https://arxiv.org/abs/2606.24882}.
+
+\bibitem[Whitney(1932)]{whitney1932}
+Hassler Whitney.
+\newblock Non-separable and planar graphs.
+\newblock \emph{Trans. Amer. Math. Soc.}, 34\penalty0 (2):\penalty0
+  339--362, 1932.
+\newblock \doi{10.1090/S0002-9947-1932-1501641-7}.
+
+\bibitem[Diestel(2017)]{diestel2017}
+Reinhard Diestel.
+\newblock \emph{Graph Theory}, fifth edition.
+\newblock Graduate Texts in Mathematics, volume~173. Springer, Berlin,
+  2017.
+\newblock \doi{10.1007/978-3-662-53622-3}.
+
+\bibitem[Stanley(2012)]{stanley2012}
+Richard~P. Stanley.
+\newblock \emph{Enumerative Combinatorics}, volume~1, second edition.
+\newblock Cambridge Studies in Advanced Mathematics, volume~49. Cambridge
+  University Press, Cambridge, 2012.
+\newblock \doi{10.1017/CBO9781139058520}.
+
+\bibitem[Erd{\H{o}}s and Hajnal(1966)]{erdoshajnal1966}
+Paul Erd{\H{o}}s and Andr{\'a}s Hajnal.
+\newblock On chromatic number of graphs and set-systems.
+\newblock \emph{Acta Math. Acad. Sci. Hungar.}, 17\penalty0
+  (1--2):\penalty0 61--99, 1966.
+\newblock \doi{10.1007/BF02020444}.
+
+\bibitem[Erd{\H{o}}s et~al.(1975)Erd{\H{o}}s, Galvin, and Hajnal]{egh1975}
+Paul Erd{\H{o}}s, Fred Galvin, and Andr{\'a}s Hajnal.
+\newblock On set-systems having large chromatic number and not containing
+  prescribed subsystems.
+\newblock In \emph{Infinite and Finite Sets (Keszthely, 1973)}, volume~10 of
+  \emph{Colloquia Mathematica Societatis J{\'a}nos Bolyai}, pages 425--513.
+  North-Holland, 1975.
+
+\bibitem[Komj{\'a}th(2001)]{komjath2001}
+P{\'e}ter Komj{\'a}th.
+\newblock Some remarks on obligatory subsystems of uncountably chromatic triple
+  systems.
+\newblock \emph{Combinatorica}, 21\penalty0 (2):\penalty0 233--238, 2001.
+\newblock \doi{10.1007/s004930100021}.
+
+\bibitem[Reiher(2024)]{reiher2024}
+Christian Reiher.
+\newblock Obligatory hypergraphs.
+\newblock arXiv:2403.11223, 2024.
+\newblock \doi{10.1090/proc/17021}.
+\newblock URL \url{https://arxiv.org/abs/2403.11223}.
+
+\bibitem[de~Bruijn and Erd{\H{o}}s(1951)]{debruijn1951}
+Nicolaas~Govert de~Bruijn and Paul Erd{\H{o}}s.
+\newblock A colour problem for infinite graphs and a problem in the theory of
+  relations.
+\newblock \emph{Nederl. Akad. Wetensch. Proc. Ser. A}, 54\penalty0
+  (5):\penalty0 371--373, 1951.
+\newblock \doi{10.1016/S1385-7258(51)50053-7}.
+
+\bibitem[Erd{\H{o}}s and Rado(1956)]{erdosrado1956}
+Paul Erd{\H{o}}s and Richard Rado.
+\newblock A partition calculus in set theory.
+\newblock \emph{Bull. Amer. Math. Soc.}, 62\penalty0
+  (5):\penalty0 427--489, 1956.
+\newblock \doi{10.1090/S0002-9904-1956-10036-0}.
+
+\bibitem[Bahmanian and \v{S}ajna(2015)]{bahmanian2015}
+M.~Amin Bahmanian and Mateja \v{S}ajna.
+\newblock Connection and separation in hypergraphs.
+\newblock \emph{Theory Appl. Graphs}, 2\penalty0 (2):\penalty0 Article~5, 2015.
+\newblock \doi{10.20429/tag.2015.020205}.
+\newblock URL \url{https://arxiv.org/abs/1504.04274}.
+
+\bibitem[Tarjan(1974)]{tarjan1974}
+R.~Endre Tarjan.
+\newblock A note on finding the bridges of a graph.
+\newblock \emph{Inform. Process. Lett.}, 2\penalty0 (6):\penalty0 160--161, 1974.
+\newblock \doi{10.1016/0020-0190(74)90003-9}.
+
+\bibitem[Tarjan(1972)]{tarjan1972}
+Robert Tarjan.
+\newblock Depth-first search and linear graph algorithms.
+\newblock \emph{SIAM J. Comput.}, 1\penalty0 (2):\penalty0 146--160, 1972.
+\newblock \doi{10.1137/0201010}.
+
+\bibitem[Simon et~al.(2011)Simon, Tittmann, and Trinks]{simon2011}
+Frank Simon, Peter Tittmann, and Martin Trinks.
+\newblock Counting connected set partitions of graphs.
+\newblock \emph{Electron. J. Combin.}, 18\penalty0 (1):\penalty0 P14, 2011.
+\newblock \doi{10.37236/501}.
+\newblock URL \url{https://arxiv.org/abs/1005.1726}.
+
+\bibitem[Stanley(2007)]{stanley2007}
+Richard~P. Stanley.
+\newblock An introduction to hyperplane arrangements.
+\newblock In Ezra Miller, Victor Reiner, and Bernd Sturmfels, editors,
+  \emph{Geometric Combinatorics}, volume~13 of \emph{IAS/Park City
+  Mathematics Series}, pages 389--496. American Mathematical Society,
+  Providence, RI, 2007.
+\newblock URL \url{https://math.mit.edu/~rstan/arrangements/arr.html}.
+
+\bibitem[Gr{\"a}tzer(2011)]{gratzer2011}
+George Gr{\"a}tzer.
+\newblock \emph{Lattice Theory: Foundation}.
+\newblock Birkh{\"a}user, Basel, 2011.
+\newblock \doi{10.1007/978-3-0348-0018-1}.
+
+\bibitem[de~Moura and Ullrich(2021)]{demoura2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The Lean~4 theorem prover and programming language.
+\newblock In Andr\'e Platzer and Geoff Sutcliffe, editors,
+  \emph{Automated Deduction---CADE~28}, volume~12699 of \emph{Lecture
+  Notes in Computer Science}, pages 625--635. Springer, Cham, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[The mathlib Community(2020)]{mathlib2020}
+The mathlib Community.
+\newblock The Lean mathematical library.
+\newblock In \emph{Proceedings of the 9th ACM SIGPLAN International
+  Conference on Certified Programs and Proofs}, pages 367--381.
+  Association for Computing Machinery, New York, 2020.
+\newblock \doi{10.1145/3372885.3373824}.
+
+\bibitem[Avigad and Harrison(2014)]{avigadharrison2014}
+Jeremy Avigad and John Harrison.
+\newblock Formally verified mathematics.
+\newblock \emph{Commun. ACM}, 57\penalty0 (4):\penalty0 66--75, 2014.
+\newblock \doi{10.1145/2591012}.
+
+\bibitem[Carneiro(2025)]{carneiro2025}
+Mario Carneiro.
+\newblock Lean4Lean: Verifying a typechecker for Lean, in Lean.
+\newblock arXiv:2403.14064v3, revised 14 September 2025.
+\newblock URL \url{https://arxiv.org/abs/2403.14064v3}.
+
+\bibitem[Achim et~al.(2025)Achim, Best, Der, F{\'e}d{\'e}rico, Gukov,
+  Halpern-Leistner, Henningsgard, Kudryashov, Meiburg, Michelsen, Patterson,
+  Rodriguez, Scharff, Shanker, Sicca, Sowrirajan, Swope, Tamas, Tenev, Thomm,
+  Williams, and Wu]{achim-et-al-2025}
+Tudor Achim, Alex Best, Kevin Der, Math{\"i}s F{\'e}d{\'e}rico, Sergei Gukov,
+  Daniel Halpern-Leistner, Kirsten Henningsgard, Yury Kudryashov, Alexander
+  Meiburg, Martin Michelsen, Riley Patterson, Eric Rodriguez, Laura Scharff,
+  Vikram Shanker, Vladimir Sicca, Hari Sowrirajan, Aidan Swope, Matyas Tamas,
+  Vlad Tenev, Jonathan Thomm, Harold Williams, and Lawrence Wu.
+\newblock {Aristotle}: {IMO}-level automated theorem proving, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.01346}.
+\newblock arXiv:2510.01346.
+
+\bibitem[Rossi(2015)]{rossi2015}
+G.~Rossi.
+\newblock Weighted paths between partitions.
+\newblock \emph{arXiv:1509.01852v1}, 2015.
+\newblock \url{https://arxiv.org/abs/1509.01852v1}.
+
+\end{thebibliography}
+
+\end{document}

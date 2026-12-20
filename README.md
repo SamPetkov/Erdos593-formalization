@@ -1,5 +1,7 @@
 # Erdős Problem 593: complete Lean formalisation
 
+[Hexagon 2611.00563v1](https://hexagonmath.org/2611.00563v1) · [Single-column PDF](reading-edition/main.pdf) · [LaTeX source](reading-edition/main.tex)
+
 This clean Lean 4/mathlib repository machine-checks the complete finite classification
 of obligatory triple systems in the alternative proof implementation contained
 in this repository.
